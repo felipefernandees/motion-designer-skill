@@ -1,0 +1,120 @@
+/* Kit do motor HyperFrames (motion-designer). Linguagem visual fixa; o branding entra por variáveis no #root.
+   As @font-face e as variáveis de cor são escritas pelo kit/video.py na hora de montar. */
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { overflow:hidden; background:transparent; }
+#root { position:relative; width:100%; height:100%; overflow:hidden; font-family:var(--f-texto); color:var(--fg); letter-spacing:-.01em; }
+#root.editado { background:#0e0e0f; }
+#root.horizontal { background:var(--bg); }
+#root.overlay { background:transparent; }
+
+/* modo editado: câmera embaixo, painel de motion no topo, telas cheias por cima, legenda no topo das camadas */
+#cam { position:absolute; inset:0; }
+.cam-shot { position:absolute; left:0; top:var(--cam-y, 300px); width:1080px; height:1920px; object-fit:cover; }
+#panel { position:absolute; left:0; top:0; width:100%; height:var(--topo, 900px); background:var(--bg); overflow:hidden; }
+#root.editado #panel::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--sep); }
+#root.horizontal #panel { height:100%; }
+/* editado HORIZONTAL (vídeo longo / YouTube): câmera no quadro inteiro; painel transparente por cima (sobreposição);
+   tela cheia (.full) cobre a câmera com o fundo do branding; legenda menor e mais larga */
+#root.editado.deitado .cam-shot { top:0; width:1920px; height:1080px; }
+#root.editado.deitado #panel { height:100%; background:transparent; }
+#root.editado.deitado #panel::after { display:none; }
+#root.deitado .cap span { font-size:58px; letter-spacing:-1.2px; max-width:1500px; }
+.scene { position:absolute; inset:0; overflow:hidden; }
+.full { position:absolute; left:0; top:0; width:100%; height:100%; background:var(--bg); z-index:20; }
+.stage { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; transform-origin:50% 50%; }
+.glow { position:absolute; left:50%; top:45%; width:900px; height:900px; margin:-450px 0 0 -450px; border-radius:50%;
+  background:radial-gradient(circle, color-mix(in srgb, var(--dest) 9%, transparent) 0%, color-mix(in srgb, var(--dest) 3%, transparent) 40%, transparent 68%); }
+
+/* vidro = SÓ camada de controle (menu, notificação, barra, etiqueta do cursor) */
+.vidro { background:linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.62)); backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(255,255,255,.45), 0 18px 44px rgba(0,0,0,.14); }
+.vidro-escuro { background:linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.10)); backdrop-filter:blur(28px) saturate(160%); -webkit-backdrop-filter:blur(28px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.10), 0 18px 40px rgba(0,0,0,.25); color:#fff; }
+
+/* legenda no estilo do criador: minúscula, sem caixa, entra SECA; escura em tela cheia de fundo claro */
+.cap { position:absolute; left:0; width:100%; display:flex; justify-content:center; z-index:30; }
+.cap span { display:block; font-family:"Geist", sans-serif; font-weight:600; font-size:78px; letter-spacing:-2px; color:#fff; text-align:center; max-width:960px; line-height:1.05;
+  text-shadow:0 2px 18px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.6); }
+.cap.escura span { color:var(--fg); text-shadow:none; }
+
+/* número que rola (dígitos tabulares, Inter Tight) */
+.roll { font-family:var(--f-num); font-weight:800; display:inline-block; overflow:hidden; height:1.3em; line-height:1.3em; vertical-align:bottom; clip-path:inset(0); contain:paint; font-variant-numeric:tabular-nums; }
+.roll-in { display:flex; flex-direction:column; } .roll-in b { display:block; height:1.3em; font-weight:inherit; }
+
+/* Clawd: mascote pixel do Claude Code, grade 12 x 8. SÓ no gancho, junto da logo. */
+.clawd { display:block; overflow:visible; }
+.clawd .body, .clawd .arm, .clawd .leg { fill:#c27e5e; }
+.clawd .eye { fill:#111; transform-box:fill-box; transform-origin:50% 50%; }
+.clawd .gunc { fill:#3b2a2e; } .clawd .gunt { fill:#f3d54a; }
+.clawd .leg, .clawd .arm, .clawd .gun { transform-box:fill-box; }
+
+/* logo de app/IA: colorida (img) ou mono pintada (máscara) */
+.k-logo { display:block; flex:none; }
+.k-logo.mono { background:var(--cor, var(--fg)); -webkit-mask:var(--src) center/contain no-repeat; mask:var(--src) center/contain no-repeat; }
+
+/* janela de app (estilo macOS); a barra é camada de controle (vidro) */
+.janela { position:relative; background:var(--sup); border-radius:var(--r-card); box-shadow:var(--sombra-flut); overflow:hidden; }
+.barra { height:62px; display:flex; align-items:center; gap:10px; padding:0 22px; border-bottom:1px solid var(--sep); position:relative; z-index:2; }
+.sem { width:16px; height:16px; border-radius:50%; display:block; } .sem.r { background:#ff5f57; } .sem.a { background:#febc2e; } .sem.v { background:#28c840; }
+.btit { margin-left:14px; font-weight:600; font-size:24px; color:var(--mut); flex:1; }
+.bar-logo { width:32px; height:32px; }
+
+/* cursor: seta + etiqueta opcional (vidro) + onda de clique na cor de destaque */
+.cursor { position:absolute; left:0; top:0; display:flex; align-items:flex-start; gap:4px; z-index:9; }
+.seta { width:52px; height:52px; fill:#fff; stroke:#1d1d1f; stroke-width:1.3; display:block; flex:none; filter:drop-shadow(0 6px 10px rgba(0,0,0,.28)); transform-origin:15% 10%; }
+.ctag { margin-top:36px; display:flex; align-items:center; gap:10px; border-radius:999px; padding:8px 18px 8px 12px; font-weight:600; font-size:26px; white-space:nowrap; }
+.ctag-logo { width:32px; height:32px; display:block; }
+.cursor.esq .ctag { position:absolute; right:40px; top:0; }
+.k-onda { position:absolute; left:0; top:0; width:64px; height:64px; margin:-32px 0 0 -32px; border-radius:50%; background:var(--dest); opacity:0; z-index:8; }
+
+/* frase entre atos (CenaTexto): palavra por palavra, 1 palavra na cor de destaque */
+.frase { font-family:var(--f-display); font-weight:700; font-size:120px; letter-spacing:-.033em; line-height:1.05; display:flex; flex-wrap:wrap; justify-content:center; column-gap:.24em; max-width:86%; }
+.pw { display:inline-block; } .pw.dest { color:var(--dest); }
+
+/* check de sucesso: bola com quique + traço desenhado */
+.k-check { border-radius:50%; background:var(--ok); display:flex; align-items:center; justify-content:center; box-shadow:0 16px 36px color-mix(in srgb, var(--ok) 35%, transparent); flex:none; }
+.k-check svg { width:52%; height:52%; display:block; }
+.k-check path { stroke:#fff; stroke-width:6; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:44; }
+
+/* celular: iPhone genérico 390x844 (tela 370x824, offset 10). Conteúdo livre em coordenadas do aparelho. */
+.k-cel { position:relative; width:390px; height:844px; border-radius:62px; padding:10px; flex:none;
+  background:linear-gradient(145deg, #3a3a3c, #0c0c0d 40%, #1c1c1e); box-shadow:var(--sombra-aparelho), inset 0 0 0 1.5px rgba(255,255,255,.14); }
+.k-tela { position:relative; width:370px; height:824px; border-radius:calc(var(--r-tela) + 2px); background:var(--sup); overflow:hidden; font-family:var(--f-texto); color:var(--fg); }
+.k-hora { position:absolute; left:34px; top:18px; font-weight:600; font-size:16px; }
+.k-status { position:absolute; right:28px; top:21px; display:flex; gap:5px; align-items:flex-end; }
+.k-status i { display:block; width:3.5px; border-radius:2px; background:currentColor; }
+.k-bat { width:24px; height:12px; border-radius:4px; border:1.5px solid currentColor; margin-left:5px; padding:1.5px; opacity:.9; }
+.k-bat b { display:block; width:80%; height:100%; border-radius:2px; background:currentColor; }
+.k-cel.escuro .k-hora, .k-cel.escuro .k-status { color:#fff; }
+.k-ilha-pos { position:absolute; left:0; right:0; top:11px; display:flex; justify-content:center; }
+.k-ilha { position:relative; width:122px; height:36px; border-radius:39px; background:#000; overflow:hidden; color:#fff; }
+.k-ilha-in { position:absolute; inset:0; opacity:0; }
+
+/* palco: círculo da marca atrás + aparelho subindo */
+.k-palco { position:absolute; inset:0; }
+.k-circulo { position:absolute; border-radius:50%; background:radial-gradient(circle at 35% 30%, var(--dest), var(--dest-esc)); }
+.k-aparelho { position:absolute; transform-origin:50% 0; }
+
+/* ícone de app (Icon Composer): cantos 22,4%, vidro com especular, sombra de contato, anel de seleção */
+.k-icone { display:flex; flex-direction:column; align-items:center; gap:calc(var(--t) * .12); }
+.k-icone-q { position:relative; width:var(--t); height:var(--t); }
+.k-icone-anel { position:absolute; inset:calc(var(--t) * -.07); border-radius:calc(var(--t) * .294); box-shadow:0 0 0 calc(var(--t) * .025) var(--dest); opacity:0; }
+.k-icone-f { position:absolute; inset:0; border-radius:calc(var(--t) * .224); background:linear-gradient(180deg, #fff 0%, #f1f1f4 100%); overflow:hidden; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 calc(var(--t) * .08) calc(var(--t) * .2) rgba(0,0,0,.14), 0 calc(var(--t) * .015) calc(var(--t) * .04) rgba(0,0,0,.10), inset 0 0 0 1px rgba(0,0,0,.05); }
+.k-icone-f::after { content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 38%); mix-blend-mode:screen;
+  box-shadow:inset 0 calc(var(--t) * .012) 0 rgba(255,255,255,.9), inset 0 calc(var(--t) * -.012) 0 rgba(0,0,0,.06); }
+.k-icone-l { font-size:calc(var(--t) * .16); font-weight:600; opacity:.55; }
+
+/* marca (encerramento): círculo cobre a tela, palavra sobe letra a letra, ponto estala */
+.k-marca { position:absolute; inset:0; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(var(--t) * .1); }
+.k-marca-c { position:absolute; left:50%; top:50%; width:var(--cobre); height:var(--cobre); margin:calc(var(--cobre) / -2) 0 0 calc(var(--cobre) / -2); border-radius:50%; background:var(--dest); }
+.k-marca-p { position:relative; display:flex; align-items:flex-end; font-family:var(--f-display); font-weight:700; font-size:var(--t); letter-spacing:-.035em; color:var(--sobre-dest); line-height:1; }
+.k-marca-p span { display:inline-block; }
+.k-marca-pt { display:block; width:calc(var(--t) * .17); height:calc(var(--t) * .17); border-radius:50%; background:var(--fg); margin:0 0 calc(var(--t) * .14) calc(var(--t) * .04); }
+.k-marca-f { position:relative; font-weight:500; font-size:calc(var(--t) * .16); color:rgba(255,255,255,.88); }
+
+/* notificação de vidro (controle) */
+.k-notif { border-radius:30px; padding:18px 22px; display:flex; align-items:center; gap:18px; }
+.k-notif img { width:62px; height:62px; border-radius:50%; object-fit:cover; flex:none; display:block; }
+.k-notif .tx { flex:1; display:flex; flex-direction:column; gap:4px; } .k-notif b { font-size:26px; } .k-notif span { font-size:26px; opacity:.8; }
+.k-notif small { font-size:22px; color:var(--mut); align-self:flex-start; }

@@ -1,0 +1,6 @@
+/* Só o que é deste vídeo. Ícones, check, frase e o painel que troca de altura vêm do kit. */
+.carr { display:flex; flex-direction:column; align-items:center; gap:70px; }
+.cab { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.cab small { font-size:26px; font-weight:600; letter-spacing:4px; color:var(--mut); }
+.cab b { font-size:76px; font-weight:700; letter-spacing:-2.1px; }
+.icones { display:flex; gap:80px; align-items:flex-start; min-height:230px; }

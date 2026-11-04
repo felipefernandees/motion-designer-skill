@@ -15,13 +15,14 @@ Rode UMA vez, quando `perfil.md` não existir (ou quando o criador pedir "refaz 
 - Onde guardar os vídeos prontos e o acervo de motions? (pasta + se quer ficha e catálogo)
 
 ## 3. Como você quer o vídeo
-- Modo padrão: editado inteiro (a skill entrega o .mp4 pronto) ou overlay (só o motion pra você juntar no seu editor)?
+- Modo padrão: editado inteiro (a skill entrega o .mp4 pronto) ou overlay (só o motion, em .mov com transparência, pra você juntar no seu editor)? Se overlay: qual editor (Premiere, After Effects, CapCut, DaVinci) e em que sistema (Mac ou Windows).
 - Formato: reels 9:16, YouTube 16:9, os dois.
-- Branding: tema claro Apple (padrão) ou seu branding (cores + fonte livre), criado em `studio/src/ds/brandings/pessoais/` (fica só na sua máquina).
+- Vídeo longo (16:9): quer legenda? Trilha de fundo? Resolução de saída padrão (1080p, 2K ou 4K)?
+- Branding: tema claro Apple (padrão) ou seu branding (cores + fonte livre), criado em `studio-hf/kit/brandings/pessoais/` (fica só na sua máquina).
 - Cor de destaque padrão (ou "a da marca do assunto de cada vídeo", que é o padrão).
 - Legenda: estilo padrão (minúscula, branca, sem caixa, 2-3 palavras, altura variável) ou o seu (fonte, caixa, cor, posição). Quem põe a legenda: a skill ou você no editor?
 - Efeitos sonoros de interface: sim (padrão, baixinhos) / não.
-- Trilha sonora: quer que a skill ponha? Se sim, mande as músicas e rode `motor/trilha.sh` em cada uma (acervo pessoal, fora do Git).
+- Trilha sonora: quer que a skill ponha? Se sim, mande as músicas e rode `motor/hf/trilha.py` em cada uma (acervo pessoal, fora do Git).
 - Mascote/personagem: usa o Clawd no gancho quando falar de Claude? Tem mascote próprio?
 
 ## 4. Regras suas

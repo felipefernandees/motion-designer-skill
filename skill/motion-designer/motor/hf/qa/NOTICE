@@ -1,0 +1,8 @@
+Métricas adaptadas de motionmaxxing, de Tejas Makwana.
+Origem: https://github.com/tejashmakwana/motionmaxxing
+Autor: x.com/makwanatejas170. Projeto associado: FinalMotion, finalmotion.video.
+Commit: 8c8ec0f2a6f6c9a0da15cd24f7b1298ab298368c.
+Licença da obra original: Apache License, Version 2.0 (arquivo LICENSE).
+Adaptação em 2026-10-14 para Felipe Tâmbara: leitura por PTS, região configurável,
+validação de decode e contagem, relatório JSON e portão separado de quadro parado.
+Não inclui GSAP, Three.js, opentype.js, fontes, imagens ou marcas do pacote original.

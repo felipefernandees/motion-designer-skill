@@ -1,0 +1,8 @@
+/* Só o que é deste vídeo. Celular, palco, cursor, check, número que rola e marca vêm do kit. */
+.app-t { margin:78px 24px 18px; font-size:30px; font-weight:700; letter-spacing:-.8px; }
+.card { margin:0 18px 14px; padding:18px 20px; border-radius:var(--r-celula); background:var(--agr); display:flex; flex-direction:column; gap:6px; }
+.card small { font-size:15px; color:var(--mut); font-weight:500; }
+.valor { font-family:var(--f-num); font-weight:800; font-size:40px; letter-spacing:-1px; display:flex; gap:10px; align-items:baseline; }
+.valor.dest { color:var(--dest); }
+.botao { margin:26px 18px 0; height:58px; border-radius:999px; background:var(--dest-esc); color:#fff; font-weight:600; font-size:19px; display:flex; align-items:center; justify-content:center; }
+.ok { display:flex; justify-content:center; margin-top:40px; }

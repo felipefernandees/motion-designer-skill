@@ -1,9 +1,9 @@
 # Doutrina de movimento (o que faz o motion parecer caro)
 
-Fontes: motion aprovado do app de demonstração "mundi" (`studio/src/acervo/demo-app/`, 2026-09-28), Designing Fluid Interfaces (Apple), HIG destilada (`apple-hig-para-motion.md`).
+Vale em qualquer motor. Fontes: motion aprovado do app de demonstração "mundi" (motor legado, `studio/src/acervo/demo-app/`, 2026-09-28), Designing Fluid Interfaces (Apple), HIG destilada (`apple-hig-para-motion.md`).
 
 ## Regras de ouro
-1. **Mola, nunca linear.** Usar os presets de `M` em `src/ds/movimento.ts`:
+1. **Mola, nunca linear.** Usar os presets de `M` do kit (`studio-hf/kit/kit.js`; no motor legado, `studio/src/ds/movimento.ts`, mesmos números):
    - `padrao` (0,45s, sem quique): mudança de estado, layout, troca de modo.
    - `entrada` (0,6s, 0,9): palco e aparelho chegando.
    - `chegada` (0,45s, 0,78): coisa que "chega" (notificação, cartão, ícone, menu).
@@ -36,17 +36,14 @@ Nasceu da comparação entre um motion premium (demo "mundi") e um reels editado
 - [ ] **Uma ação herói por cena**, com o elemento GRANDE ocupando o quadro. Se tem 4 coisas pequenas se mexendo, cortar.
 - [ ] **Uma cor de destaque só** (a da marca do assunto: laranja Claude em vídeo de Claude). Nada de amarelo + verde + ciano juntos.
 - [ ] **Vidro só na camada de controle** (menu, notificação, barra, cursor-tag). Card de conteúdo é sólido com sombra macia.
-- [ ] **Mola física** (`M` em `ds/movimento.ts`), nunca ease pronto que imita mola (back/elastic).
+- [ ] **Mola física** (`M` do kit: `mola()`, `entra()`, `chega()`), nunca ease pronto que imita mola (`back`/`elastic` do GSAP).
 - [ ] **Câmera 1,14 a 1,2 no ponto da ação**, volta a 1 antes da próxima.
-- [ ] **Frase palavra por palavra entre os atos** (CenaTexto), com 1 palavra no destaque.
+- [ ] **Frase palavra por palavra entre os atos** (CenaTexto), com 1 palavra no destaque. (A REVISAR: reprovada pelo Felipe em 2026-10-09 no gosto pessoal; decidir se sai da doutrina pública ou fica como opção.)
 - [ ] **Toda cena sai com desfoque**; nada corta seco. **Tudo flutua de leve.**
 - [ ] Nada sobreposto, nada descentralizado, fio/conector só depois do que ele liga, câmera do criador até o último frame.
 
 ## Regras aprendidas em produção (valem pra qualquer criador)
-Edição
-- **Take certo = o ÚLTIMO de cada fala** repetida (salvo o criador mandar "usa a última / logo após"). Murmúrio ensaiando a próxima fala NÃO é take. Mapear com `motor/takes.sh` e ouvir na dúvida.
-- A câmera vai até o último frame da composição (o último corte estica a imagem; o som para no fim da fala).
-- Legenda: 2 a 3 palavras, minúscula, sem caixa, com sombra; altura variável (divisa / peito / embaixo na tela cheia); escura quando o fundo é claro.
+Edição: takes, corte, câmera até o fim e legenda moraram aqui até a divisão; agora estão em `../edicao-video/referencias/doutrina-edicao.md`.
 Visual
 - **Interface real e FIEL** em vez de símbolo: se a fala cita o Instagram, é a folha de comentários de verdade (alça, título, avatar, nome, tempo, "Responder", coração, barra de emojis, campo com a foto de quem comenta, botão de enviar); se cita um app, a janela dele; se cita um número ("27 mil estrelas"), a tela onde esse número vive.
 - A MESMA peça atravessa cenas (continuidade): a janela do editor cresce pra tela cheia; a janela do Claude Code vira a barra de render.
@@ -56,4 +53,10 @@ Visual
 - **Área segura:** ~90px das laterais, nada colado no topo; zoom também respeita.
 - Toda ferramenta citada = logo oficial. Mascote só no gancho.
 Som
-- Só som de interface, baixo (ver `som.md`).
+- Só som de interface, baixo, e só o que nasce na peça (ver `som.md`). Trilha e mix são da edicao-video.
+
+## Camadas de qualidade (preencher)
+- Lista anti-IA: `anti-ia.md` (item 1, motionmaxxing).
+- Estética premium: `estetica-premium.md` (item 2, NullMotion).
+- Portões medidos: `portoes.md` (item 1).
+- Gosto do criador (estilos cinético, metamorfose e desenhado, 2026-10-14): `gosto-felipe.md`. Opcional e declarado no roteiro; não revoga nada acima sem teste.

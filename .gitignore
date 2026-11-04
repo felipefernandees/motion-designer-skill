@@ -1,16 +1,18 @@
 # ---------- PESSOAL: nunca vai pro Git ----------
 # preferências, histórico e retomada de cada criador (ficam só na máquina dele)
-skill/motion-designer/MEMORY.md
-skill/motion-designer/HANDOFF.md
-skill/motion-designer/perfil.md
+skill/*/MEMORY.md
+skill/*/HANDOFF.md
+skill/*/perfil.md
+# gosto de motion de cada criador (camada pessoal lida no passo 5b)
+skill/*/referencias/gosto-*.md
 # brutos, edições, renders e trabalho em andamento (têm o rosto/voz do criador)
-studio/public/brutos/
-studio/public/edicoes/
+studio/public/brutos
+studio/public/edicoes
 studio/trabalho/
-studio/out/
+studio/out
 studio/src/acervo/pessoal/
 # trilhas sonoras: música com direito autoral, cada criador monta o próprio acervo (motor/trilha.sh)
-studio/public/trilhas/
+studio/public/trilhas
 # brandings: identidade visual é pessoal de cada criador (só o LEIA.md vai pro Git)
 studio/src/ds/brandings/pessoais/*
 !studio/src/ds/brandings/pessoais/LEIA.md
@@ -18,11 +20,36 @@ studio/src/ds/brandings/pessoais/*
 *.mov
 *.wav
 *.MP4
+# ---------- motor HyperFrames (studio-hf): mesmo critério ----------
+studio-hf/public/brutos
+studio-hf/public/edicoes
+studio-hf/public/trilhas
+studio-hf/public/pessoal
+studio-hf/out
+studio-hf/acervo/pessoal
+studio-hf/kit/brandings/pessoais/*
+!studio-hf/kit/brandings/pessoais/LEIA.md
+# gerado a cada montagem (motor/hf/montar.py) e pelo HyperFrames
+studio-hf/acervo/**/index.html
+studio-hf/acervo/**/video.json
+studio-hf/acervo/**/assets/
+studio-hf/acervo/**/snapshots/
+studio-hf/acervo/**/renders/
+.hyperframes/
+.thumbnails/
+.waveform-cache/
+__pycache__/
 # ---------- GERADO pelo instalar.sh (licenças de terceiros, baixa na máquina de cada um) ----------
-studio/public/logos/
-studio/public/sfx/
+studio/public/logos
+studio/public/sfx
+studio-hf/public/logos
+studio-hf/public/sfx
 # ---------- ferramentas ----------
-node_modules/
+node_modules
 .DS_Store
 *.log
 .env*
+# teste A/B da doutrina (rascunho da divisão, pessoal: usa o bruto do criador)
+studio-hf/acervo/testes-ab/
+# planos e análises de trabalho de cada criador (citam projetos e caminhos pessoais)
+skill/*/PLANO-*.md

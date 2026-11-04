@@ -1,0 +1,75 @@
+/* Formato MASCOTE (kit/mascote.py): tela inteira animada, sem câmera. Cores vêm do branding (melhor: "mascote"). */
+#root.editado { background:var(--bg); }
+#cam { display:none; }
+#panel { height:1920px; background:var(--bg); }
+#root.editado #panel::after { display:none; }
+.stage { display:block; }
+em { font-style:normal; }
+.mono, .jn-b, #hud .chip, .rpn, .url { font-family:var(--f-mono); }
+
+/* camada fixa: contador, rótulo, grade, mascote */
+#hud { position:absolute; left:70px; right:70px; top:294px; height:56px; z-index:12; }
+#hud .chip { position:absolute; left:0; top:0; height:56px; padding:0 24px; border-radius:28px; background:color-mix(in srgb, var(--dest) 13%, #fff);
+  border:2px solid color-mix(in srgb, var(--dest) 30%, #fff); color:var(--dest); font-size:36px; font-weight:500; line-height:52px; }
+#hud .cnt { display:none; }
+#hud .rpn { position:absolute; right:0; top:4px; font-size:40px; color:var(--mut); letter-spacing:-.5px; }
+#hud .rpn b { color:var(--dest); font-weight:700; }
+#grade { position:absolute; left:748px; top:1714px; width:260px; height:140px; display:grid; grid-template-columns:repeat(13, 16px); grid-template-rows:repeat(7, 16px); grid-auto-flow:column; gap:4px; z-index:12; }
+.gc { display:block; width:16px; height:16px; border-radius:3px; background:#ebedf0; }
+#masc { position:absolute; left:-20px; top:1205px; width:820px; height:715px; z-index:11; overflow:hidden; }
+#masc-in { position:absolute; inset:0; }
+.spr { position:absolute; left:0; top:0; width:820px; opacity:0; image-rendering:pixelated; }
+
+/* manchete: 2 linhas, a de cima na tinta e a de baixo no destaque */
+.hl { position:absolute; left:70px; right:60px; top:378px; font-family:var(--f-display); font-weight:700; letter-spacing:-5px; line-height:1.0; }
+.hl .l1 { font-size:118px; color:var(--fg); }
+.hl .l2 { font-size:118px; color:var(--dest); margin-top:6px; }
+.hl.solo { top:560px; }
+.hl.solo .l1 { font-size:130px; }
+.hl.solo .l2 { font-size:178px; letter-spacing:-7px; }
+.regua { position:absolute; left:70px; right:70px; top:634px; height:3px; background:var(--sep); border-radius:2px; }
+
+/* card base (estilo GitHub: branco, borda fina, sombra baixa) */
+.card { position:absolute; background:var(--sup); border:2px solid var(--sep); border-radius:var(--r-card); box-shadow:var(--sombra-card); overflow:hidden; font-family:var(--f-texto); color:var(--fg); }
+.sm { display:inline-block; width:20px; height:20px; border-radius:50%; margin-right:10px; flex:none; }
+.sm.r { background:#ff5f57; } .sm.a { background:#febc2e; } .sm.v { background:#28c840; }
+
+/* janela de app / Claude Code */
+.jn-h { height:76px; display:flex; align-items:center; padding:0 26px; border-bottom:2px solid var(--sep); background:var(--agr); font-size:36px; }
+.jn-h .sm { margin-right:12px; }
+.jn-logo { width:38px; height:38px; margin:0 12px 0 14px; }
+.jn-b { padding:22px 26px 26px; font-size:34px; }
+.pr { display:flex; gap:16px; align-items:flex-start; border:2px solid var(--sep); border-radius:10px; padding:16px 20px; background:var(--agr); line-height:1.3; min-height:76px; }
+.pr .gt { color:#D97757; font-weight:600; }
+.ln { margin-top:16px; font-size:30px; line-height:1.25; display:flex; gap:14px; }
+.ln.ok .ic { color:var(--ok); } .ln.bul .ic { color:var(--dest); } .ln.sh .ic { color:var(--mut); }
+.resp { margin-top:20px; font-size:30px; line-height:1.35; display:flex; gap:14px; }
+.ast { color:#D97757; }
+
+/* peças pequenas */
+.fd-h { height:72px; display:flex; align-items:center; gap:12px; padding:0 24px; background:var(--agr); border-bottom:2px solid var(--sep); font-size:32px; }
+.fold-mini { width:34px; height:26px; background:#54aeff; border-radius:4px; margin:0 4px 0 6px; }
+.pasta { display:flex; flex-direction:column; align-items:center; gap:14px; font-size:32px; color:var(--fg); }
+.folder { width:190px; height:150px; border-radius:16px; background:linear-gradient(180deg, #6cb8ff, #3b95f5); position:relative; display:block; }
+.folder::before { content:""; position:absolute; left:0; top:-22px; width:84px; height:34px; border-radius:12px 12px 0 0; background:#4ea6ff; }
+.bar { height:14px; border-radius:7px; background:#e6e9ec; overflow:hidden; width:100%; }
+.bar i { display:block; height:100%; background:var(--ok); width:0%; }
+.prog { margin-top:18px; display:flex; align-items:center; gap:20px; font-size:28px; color:var(--mut); } .prog .bar { flex:1; }
+.pil { display:inline-block; border-radius:20px; padding:6px 20px; font-size:28px; font-weight:600; }
+.pil.ok { background:#dafbe1; color:var(--ok); }
+.pil.dest { background:color-mix(in srgb, var(--dest) 13%, #fff); color:var(--dest); }
+.pil.escura { background:var(--fg); color:#fff; }
+.conta { font-variant-numeric:tabular-nums; }
+.url { position:absolute; left:50%; margin-left:-300px; width:600px; top:690px; text-align:center; background:color-mix(in srgb, var(--dest) 13%, #fff); color:var(--dest);
+  border:2px solid color-mix(in srgb, var(--dest) 30%, #fff); border-radius:30px; padding:10px 0; font-size:32px; }
+.ob { display:block; width:12px; height:120px; border-radius:6px; background:var(--dest); }
+.onda { display:flex; align-items:center; justify-content:center; gap:7px; height:150px; margin:14px 0 4px; }
+.caret { display:inline-block; width:6px; height:1em; background:var(--fg); margin-left:6px; vertical-align:-.1em; }
+
+/* comentário do CTA */
+.cm-h { padding:18px 26px; font-size:30px; border-bottom:2px solid var(--sep); }
+.cm-in { margin:24px 26px 0; height:150px; border:3px solid var(--dest); border-radius:12px; display:flex; align-items:center; padding:0 26px; font-family:var(--f-mono); font-size:96px; font-weight:600; letter-spacing:4px; }
+.cm-in .caret { height:96px; }
+.cm-f { display:flex; justify-content:space-between; align-items:center; padding:18px 26px 22px; font-size:26px; color:var(--mut); }
+.cm-btn { background:var(--dest); color:#fff; border-radius:10px; padding:10px 26px; font-size:30px; }
+.mando { position:absolute; left:0; right:0; top:1085px; text-align:center; font-size:44px; font-weight:700; color:var(--fg); font-family:var(--f-display); }

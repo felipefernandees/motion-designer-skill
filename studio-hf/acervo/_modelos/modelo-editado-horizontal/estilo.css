@@ -1,0 +1,7 @@
+/* Só o que é deste vídeo. No horizontal, a cena por cima da câmera NÃO tem fundo: o que não é peça é transparente. */
+.lado { position:absolute; right:110px; top:50%; transform:translateY(-50%); }
+.janela.ed { width:620px; }
+.lista { padding:24px 28px 28px; display:flex; flex-direction:column; gap:14px; }
+.item { display:flex; align-items:center; justify-content:space-between; height:82px; padding:0 18px 0 26px; border-radius:18px; background:var(--agr); font-weight:600; font-size:34px; }
+.duas { display:flex; gap:180px; align-items:center; }
+.canto { position:absolute; right:80px; top:70px; width:560px; }

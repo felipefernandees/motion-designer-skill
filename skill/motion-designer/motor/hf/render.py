@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Renderiza um vídeo no formato certo. Uso: render.py <video> <saida-sem-extensao> [--rascunho] [--fps 30] [--webm]
+  editado (reels pronto) e horizontal (16:9): sai .mp4 H.264 com o áudio (fala + efeitos + trilha).
+  overlay (só o motion): sai .mov ProRes 4444 COM TRANSPARÊNCIA, pra jogar por cima no Premiere, After Effects ou CapCut.
+    --webm gera também um .webm VP9 com alfa (leve, pra editor/navegador que não abre ProRes).
+Só renderize depois do OK do criador no script de motion e da folha conferida."""
+import subprocess
+import sys
+from pathlib import Path
+from comum import falha, hyperframes, meta, montar, precisa, projeto
+
+args = sys.argv[1:]
+rascunho, webm, fps = "--rascunho" in args, "--webm" in args, "30"
+if "--fps" in args:
+    fps = args[args.index("--fps") + 1]
+pos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] != "--fps")]
+if len(pos) < 2:
+    sys.exit(__doc__)
+precisa("ffmpeg", "ffprobe")
+p, base = projeto(pos[0]), Path(pos[1]).resolve()
+montar(p)
+m = meta(p)
+base.parent.mkdir(parents=True, exist_ok=True)
+qualidade = "draft" if rascunho else "delivery"
+
+
+def sonda(arq):
+    return subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,profile,pix_fmt,width,height",
+                           "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(arq)], capture_output=True, text=True).stdout.split()
+
+
+if m["formato"] == "overlay":
+    out = base.with_suffix(".mov")
+    hyperframes(["render", "--format", "mov", "--fps", fps, "-o", out, "--quiet"], p)
+    s = sonda(out)
+    if not any("yuva" in x or "rgba" in x or "argb" in x for x in s):
+        falha(f"o .mov saiu SEM canal alfa ({s}); não entregue como overlay")
+    print(f"{out}  ({' '.join(s)}: ProRes 4444 com alfa)")
+    if webm:
+        w = base.with_suffix(".webm")
+        hyperframes(["render", "--format", "webm", "--fps", fps, "-o", w, "--quiet"], p)
+        print(w)
+else:
+    out = base.with_suffix(".mp4")
+    hyperframes(["render", "--format", "mp4", "--fps", fps, "--quality", qualidade, "-o", out, "--quiet"], p)
+    print(f"{out}  ({' '.join(sonda(out))})")

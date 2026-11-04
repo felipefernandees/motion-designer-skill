@@ -1,60 +1,62 @@
 ---
 name: motion-designer
-description: Edita reels inteiros e cria motion design em código (Remotion) no padrão premium Apple, sincronizado com a fala do criador. Recebe o vídeo bruto (com retakes), escolhe o último take de cada fala, corta, põe a câmera embaixo e o motion em cima (interfaces reais, logos oficiais, mola física, zoom na ação), legenda no estilo do criador e efeitos de interface, e entrega o .mp4 pronto. Também faz só o motion por cima (.mov com transparência) pra juntar no editor. Use quando o criador disser "edita esse vídeo inteiro", "faz a edição completa", "a IA edita esse bruto", "edita igual a referência", "faz o motion desse vídeo", "cria os motions desse reels", "monta um motion de app", "anima isso", "quero um motion igual a esse", "motion pro YouTube", "motion pra publi", mandar um vídeo gravado ou um roteiro pedindo motion, ou mandar uma referência ("olha esse motion", "aprende com esse"). Também para reaproveitar um motion do acervo e para trocar atualizações da skill com o time ("manda pro <nome>", "manda essa melhoria pro time", "o que o <nome> mandou?", "puxa a atualização da skill"). NÃO use para vídeo realista gerado por IA, thumbnail, carrossel de imagens, nem para mandar bruto pra um editor humano.
+description: Cria motion design em código (HyperFrames: HTML, CSS e GSAP) no padrão premium Apple: cenas e peças animadas com interfaces reais, logos oficiais, mola física e zoom na ação, em brandings trocáveis. Faz motion solto (demo de app, vinheta, abertura, peça 16:9 pra YouTube e publi, motion de produto, motion pra site ou landing page) e preenche as cenas que a skill edicao-video encomenda pela pauta de um vídeo gravado (reels ou 16:9). Também aprende com referência de MOVIMENTO, reaproveita motion do acervo e troca melhorias do kit com o time. Use quando o criador disser "monta um motion de app", "anima isso", "faz uma vinheta", "motion pro YouTube", "motion pra publi", "motion pra LP / pro site", "quero um motion igual a esse", "olha esse motion, aprende com esse", "reaproveita o motion X", "cria uma peça nova no kit", ou quando outra skill (edicao-video, video-longo) pedir as cenas de motion com a pauta pronta. Também para "manda essa melhoria pro time", "o que o <nome> mandou?", "puxa a atualização da skill". NÃO use quando houver um vídeo GRAVADO com fala pra editar ou sincronizar (isso é edicao-video, que chama esta skill), nem para vídeo realista gerado por IA, thumbnail ou carrossel de imagens.
 ---
 
 # Skill: motion-designer
 
-Edição de reels e motion design em código (Remotion), com linguagem de movimento fixa (Apple) e brandings trocáveis.
-- **Motor:** `studio/` deste repositório (Remotion). Caminho sobrescrevível com a variável `MOTION_STUDIO`.
-- **Scripts:** `motor/` desta pasta. **Doutrina:** `referencias/doutrina-movimento.md`.
+Motion design em código (HyperFrames), com linguagem de movimento fixa (Apple) e brandings trocáveis. Esta skill só faz MOTION. Corte, takes, legenda, trilha e o "onde entra cada motion" num vídeo gravado são da `edicao-video`.
+- **Motor (compartilhado com a edicao-video, mora aqui):** `studio-hf/` do repositório (kit com peças e mola física; `MOTION_STUDIO_HF` sobrescreve) + scripts em `motor/hf/` desta pasta. Node 22.
+- **Doutrina:** `referencias/doutrina-movimento.md`. **Contrato com quem encomenda:** `referencias/contrato.md`.
+- **Motor legado:** `studio/` (Remotion), só pra reabrir motion antigo (fim deste arquivo).
 
 ## Setup (leia antes de executar)
-0. **`perfil.md` desta pasta.** Se NÃO existir, é a primeira vez: rode o questionário de `referencias/onboarding.md` antes de qualquer coisa e grave as respostas em `perfil.md` (é pessoal, não vai pro Git). É o perfil que diz de onde vem o roteiro, onde fica o acervo, qual a cor/branding, o estilo de legenda, etc.
-1. `HANDOFF.md` se existir trabalho em andamento (retomada depois de limpar a conversa).
-2. `CLAUDE.md` desta skill: arquitetura, regras de ouro e pegadinhas.
-3. `MEMORY.md`: o que ESTE criador aprovou e reprovou (pessoal). Crie a partir de `MEMORY.exemplo.md` se não existir.
-4. `referencias/doutrina-movimento.md`: **OBRIGATÓRIO antes de montar qualquer cena.** Pular a doutrina é o que deixa o resultado genérico.
-5. Sob demanda em `referencias/`: `formatos.md`, `brandings.md`, `logos-e-simbolos.md`, `som.md`, `retroalimentacao.md`, `apple-hig-para-motion.md`.
+0. `perfil.md` (pessoal). Se não existir, `referencias/onboarding.md`.
+1. `HANDOFF.md` se houver trabalho em andamento.
+2. `CLAUDE.md` desta skill: arquitetura, peças, pegadinhas.
+3. `MEMORY.md` (pessoal): o que o criador aprovou e reprovou no MOTION.
+4. `referencias/doutrina-movimento.md`: OBRIGATÓRIO antes de montar qualquer cena.
+5. Camadas de qualidade (ler as que estiverem preenchidas): `referencias/anti-ia.md`, `referencias/estetica-premium.md`, `referencias/portoes.md`.
+5b. **Camada de gosto do criador** (consultar ANTES de escrever cena, se existir): `referencias/gosto-<criador>.md` (o do Felipe é `gosto-felipe.md`). É pessoal e fica fora do Git. Vale quando o roteiro declara `estilo: cinetico | metamorfose | desenhado`; sem a linha, só o checklist "não parece o Claude" dela.
+6. Sob demanda: `formatos.md`, `brandings.md`, `logos-e-simbolos.md`, `som.md` (só SFX de peça), `retroalimentacao.md`, `apple-hig-para-motion.md`. Dúvida de HyperFrames: skills `hyperframes-core` e `hyperframes-cli`.
 
-## Como o criador trabalha com a skill (padrão de fábrica; o `perfil.md` ajusta)
-1. **Roteiro:** o criador já tem o roteiro (num gerenciador de conteúdo, arquivo ou colado na conversa). A skill lê o roteiro e o texto exato de cada fala.
-2. **Referência OU briefing:** normalmente ele manda um vídeo de referência ("edita igual a esse"). Sem referência, a skill conduz um briefing curto (ver abaixo).
-3. **Bruto:** ele manda o arquivo gravado, com retakes. A skill escolhe os takes, corta e edita.
-4. **Portão:** a skill mostra o script de motion ANTES de construir e só renderiza depois do OK.
+## Duas entradas
+- **Encomenda (vem de outra skill):** chega uma pauta no formato do `contrato.md` (tempo, fala, modo, ação herói, peça) e um `montar.py` com o esqueleto da edição e as cenas marcadas `# MOTION: <id>`. Esta skill preenche SÓ o conteúdo das cenas (peças, `estilo.css`, `anima.js`), não mexe em `Video(...)`, cortes, legenda, trilha nem nos `de`/`ate` das cenas. Se a ação não cabe no tempo dado, devolve o pedido de ajuste em vez de mudar o tempo.
+- **Solo (motion sem vídeo gravado):** briefing curto (destino, formato, branding, ação principal de cada trecho, telas e apps que aparecem, tom), roteiro de motion com tempo estimado, portão, construção, render.
 
-## Dois modos
-- **Editado inteiro** (padrão para reels): a skill entrega o reels pronto (cortes + câmera + motion + legenda + SFX).
-  1. `motor/takes.sh <bruto>`: mapa de trechos falados com texto. Regra: **o ÚLTIMO take de cada fala** (murmúrio ensaiando a próxima fala não é take; ouvir na dúvida).
-  2. Escrever `cortes.json` (`[[inicio, fim, "texto exato falado"], ...]`, folga ~0,08s antes e ~0,1s depois) e rodar `motor/preparar.py <id> <bruto> <cortes.json>` → `studio/public/brutos/<id>.mp4` (proxy leve) + `studio/public/edicoes/<id>.json` (falas + tempo de cada palavra).
-  3. Copiar `studio/src/acervo/_modelos/modelo-editado/` pra `studio/src/acervo/<topico>/<slug>/`, registrar em `studio/src/Root.tsx` (id com "Editado") e montar as cenas dentro de `<ReelsEditado>`: painel de motion no topo (0-900px), câmera deslocada embaixo, `<TelaCheia>` (até 2), `momento(ed, "palavra", fala)` pra ação cair NA palavra. Legenda e som já vêm prontos.
-  4. `motor/render.sh <Id> <saida>` → `.mp4`.
-- **Overlay** (só o motion, o criador junta no editor dele): composição com `<Reels>`, render `.mov` ProRes 4444 com transparência, duração exata do vídeo gravado.
+## Formatos
+- **Horizontal 16:9** (YouTube, publi, comercial): `novo.py modelo-horizontal <topico>/<slug>`, `Video(formato="horizontal", duracao=...)`, sai `.mp4`.
+- **Overlay** (só o motion, transparente): `novo.py modelo-overlay ...`, sai `.mov` ProRes 4444 com alfa. Com vídeo de fala, os tempos vêm da pauta da edicao-video; sem fala, da duração que o criador pedir.
+- **Cenas de vídeo editado** (reels ou 16:9 com câmera cheia): dentro da composição que a edicao-video montou. No 16:9 editado, `v.cena` desenha POR CIMA da câmera, sem fundo (sobreposição no lado livre), e `v.tela_cheia` cobre a câmera.
+- **Vinheta / abertura / motion de produto:** horizontal ou vertical (overlay com `trocas` em cheio), curto, sem fala.
+- **Motion pra site (a validar):** a composição já é HTML + GSAP; exportar uma cena como trecho de página é possível, mas o kit é feito pra timeline pausada de render. Primeiro pedido real vira teste, não promessa.
 
-## Fluxo
-1. **Briefing curto** (só o que faltar e não estiver no `perfil.md`): destino (reels, YouTube, publi), modo (editado inteiro ou overlay), referência (se houver), branding, som.
-   Sem referência, pergunte também: qual a ação principal de cada trecho, que telas/apps aparecem (o que citar precisa aparecer de verdade), tom (sério, divertido, técnico).
-2. **Transcrever** (overlay) ou **mapear takes** (editado). Sem vídeo (só roteiro): estimar ~2,6 palavras/s e avisar que o tempo final vem do vídeo.
-3. **Script de motion (PORTÃO, obrigatório):** tabela `| tempo | fala | modo (topo/cheio) | ação herói | peça |` + 1 linha com branding, som, **trilha** (slug do acervo, `referencias/som.md`) e duração. Esperar o OK. Referência de motion: analisar a gramática (ver `retroalimentacao.md`) e dizer o que vai copiar dela.
-4. **Construir:** reaproveitar acervo e primitivas antes de criar; peça nova nasce genérica em `studio/src/primitivas/`.
-5. **Conferir:** `motor/folha.sh <Id> <saida.png> <frames...>` e OLHAR a folha contra o **checklist "cara de premium"** (fim da doutrina) + área segura + nada sobreposto. Corrigir antes de mostrar.
-6. **Renderizar** só com OK: `motor/render.sh <Id> <saida>`.
-7. **Acervo:** vídeo + `ficha.md` (modelo em `formatos.md`) na pasta de acervo do `perfil.md` + linha no catálogo.
-8. **Retroalimentar:** `MEMORY.md` (pessoal). Aprendizado que vale pra todo criador sobe pra doutrina/código e pode ser mandado pro time (`COLABORACAO.md`).
+## Fluxo (solo; na encomenda, pular para o 3)
+1. Briefing (só o que faltar no `perfil.md`).
+1b. **Guia de estilo da série** (`style_guide.md`, modelo em `formatos.md`): se o motion faz parte de uma série (aulas, vídeo longo inteiro, vários vídeos da mesma marca), escrever ou reaproveitar ANTES do roteiro, a partir da referência e do branding. Todo terminal que trabalha na série lê o mesmo guia. Junto vai o **inventário de assets** (logos, prints, fotos por motion, com caminho; abrir cada imagem e conferir a marca). Em série, mostrar os **quadros de teste** de 2 ou 3 motions antes de animar o resto (`portoes.md`).
+2. **Roteiro de motion (PORTÃO):** `| tempo | o que se vê | ação herói | peça |` + branding e duração. Esperar o OK. Depois do OK, o rascunho feio de cada seção (`portoes.md`). Referência de motion: analisar a gramática (`retroalimentacao.md`) e dizer o que vai copiar.
+3. **Construir:** acervo e peças do kit antes de criar; peça nova que serve em outro vídeo nasce genérica em `studio-hf/kit/` (`pecas.py` + `kit.css` + `kit.js`) e entra na tabela do `CLAUDE.md`.
+4. **Conferir:** `python3 motor/hf/montar.py <slug> --checar` (0 erros) + **loop de crítica** (`portoes.md`): folhas do `motor/hf/qa/grade.py` (grade, tira e leitura pequena; serve pra vídeo de qualquer motor), nota de 1 a 10 por critério, 3 piores problemas, corrigir, repetir até tudo dar 8+ (mínimo 2 rodadas), registro em `review_log.md`. Motion que toca a câmera passa no portão de cor (`motor/hf/qa/cor_camera.py`). Só então mostrar.
+5. **Diagnóstico de quadro parado** (entre a folha e o render): render de rascunho (`render.py <slug> <saida> --rascunho`) + `python3 motor/hf/qa/quadro_parado.py <saida>.mp4 --regiao 0,0,1080,900 --json <saida>.qa.json` (no 16:9 e no overlay, sem `--regiao` ou com a região do motion). NÃO reprova sozinho: cada trecho apontado ganha motivo (leitura, pausa da fala) ou ação, nunca flutuação decorativa (`referencias/portoes.md`).
+6. **Prévia** opcional (`previa.py`); **render** só com OK (`render.py`). Na encomenda, quem renderiza é a edicao-video.
+7. **Acervo + retroalimentação:** ficha (`formatos.md`), `MEMORY.md`; aprendizado de movimento que vale pra todo criador sobe pra doutrina ou pro kit.
 
 ## Colaboração (trocar melhorias com o time)
-Protocolo completo em `COLABORACAO.md` (raiz do repositório). Resumo:
-- **"manda pro <nome>" / "manda essa melhoria pro time":** separar o compartilhável (doutrina, primitivas, motor, referências) do pessoal (perfil, MEMORY, brutos, edições, acervo pessoal), criar branch `<autor>/<assunto>`, commit, push e abrir PR no formato do template (o que mudou, por quê, antes/depois, como testar, regras novas). Devolver o link do PR.
-- **"o que o <nome> mandou?" / "puxa a atualização":** listar PRs abertos, resumir cada um, testar (tipos + folha da demo) e só fazer merge com OK do criador. Depois `git pull`.
+Protocolo em `COLABORACAO.md` (raiz). "Manda pro <nome>": separar compartilhável do pessoal, branch `<autor>/<assunto>`, testes, PR no template. "O que o <nome> mandou?": listar PRs, testar (check + folha da demo), merge só com OK. Vale pras duas skills do repositório.
 
 ## Regras
-- Script antes de gerar, sempre. Nada de render sem OK.
-- Checklist "cara de premium" conferido na folha ANTES de mostrar.
-- **Interface real e fiel** em vez de símbolo; **toda ferramenta citada com a logo oficial**; mascote do Claude (Clawd) **só no gancho**, junto da logo.
-- **Trilha de fundo em todo reels editado**, bem baixa (acervo pessoal em `studio/public/trilhas/`, ver `som.md`).
-- **Som só de interface** (banco `ui-*`), baixo. Laser, whoosh, impacto e riser ficam mudos.
-- **Área segura do Reels:** nada a menos de ~90px das laterais nem colado no topo, zoom incluído.
-- Legenda do modo editado: estilo do `perfil.md` (padrão: Geist 600, minúscula, branca, sem caixa, 2-3 palavras, altura variável, escura em fundo claro). No overlay, a legenda é do editor do criador.
-- Logo de terceiro na cor original, do pacote de logos ou do press kit oficial, nunca redesenhada nem gerada por IA.
-- Nunca usar marca, logo ou fonte licenciada de empresa real como se fosse do app mostrado (app de demonstração = fictício).
-- Regras de estilo de texto do criador (palavras proibidas, pontuação, tom): `perfil.md`.
+- Roteiro ou pauta antes de gerar. Nada de render sem OK.
+- **Motion só onde explica algo.** Câmera cheia não pede motion: fala solta, pontuação, transição e comentário ficam só na câmera, mesmo dentro de uma faixa marcada pra motion. Na dúvida, não põe (Felipe, 2026-11-03: medo de a skill encher de motion onde não precisa).
+- **Resolução e destino:** antes de editar, perguntar se é comunidade ou YouTube e se sai em 1080p, 2K ou 4K. Padrão sugerido: 4K (na comparação lado a lado de 2026-11-03, o 1080p ficou mole); o padrão de cada criador fica no `perfil.md`.
+- **Mais de um vídeo = esteira, não render em paralelo.** O render já usa todos os núcleos; dois renders juntos só dividem a máquina. Fluxo: termina os motions do vídeo A (roteiro, código, crítica), solta o render 4K dele em segundo plano e já começa a escrever o vídeo B. Quando o render de A acaba, compõe, confere um quadro e avisa; B entra no render na sequência. O tempo de render fica escondido atrás do trabalho de escrita.
+- Checklist "cara de premium" + anti-IA conferidos na folha ANTES de mostrar. Proibidos de fábrica (A1 a A7) no topo do `anti-ia.md`; a câmera do criador nunca muda de cor (A7).
+- Gosto do criador que vale sempre (`gosto-<criador>.md`, seção "Vale SEMPRE") vence a doutrina pública nos vídeos dele.
+- Motor: HyperFrames é o padrão do kit; Remotion (`studio/`) segue válido onde estão as peças aprovadas do criador (vídeo longo do Felipe). O motor não decide o premium: o método (guia de estilo, referência, loop de crítica) decide.
+- Interface real e fiel em vez de símbolo; toda ferramenta citada com a logo oficial, na cor original; Clawd só no gancho.
+- Som só de interface, e só o que nasce na peça (clique do cursor, check). Trilha não é desta skill.
+- Área segura do Reels (~90px nas laterais), zoom incluído.
+- Nunca marca, logo ou fonte licenciada de empresa real como se fosse do app mostrado.
+- Regras de texto do criador: `perfil.md`.
+
+## Motor legado (Remotion)
+`studio/` segue intocado, com os motions feitos nele. Só pra reabrir ou ajustar o que já existe lá: `motor/*.sh`, `motor/preparar.py`, `studio/src/Root.tsx`, `cd studio && npm run studio`, `studio/instalar-remotion.sh`.

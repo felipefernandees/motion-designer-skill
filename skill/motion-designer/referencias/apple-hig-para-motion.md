@@ -1,6 +1,7 @@
-# HIG destilado para motion design de vídeo (Remotion)
+# HIG destilado para motion design de vídeo
 
 > Fonte: 26 páginas da Human Interface Guidelines (JSON DocC oficial, versão com Liquid Glass, changelogs até set/2026). `loading-indicators.json` veio como HTML vazio (a Apple fundiu o tema em Progress indicators), então esse conteúdo sai de `progress-indicators`.
+> Os exemplos de código deste arquivo nasceram no motor antigo (Remotion). Os números valem igual no motor HyperFrames: a mola do kit (`molaFisica(resposta, amortecimento)` em `studio-hf/kit/kit.js`) usa a mesma fórmula.
 > Convenção: **[HIG]** = a Apple diz, com número dela. **[Tradução]** = inferência minha pra vídeo (CSS/Remotion), não está no HIG.
 > Escala de conversão pra reel 1080x1920: um iPhone de 393 pt de largura ocupando a tela inteira dá **1 pt ≈ 2,75 px**. Usando o mockup de iPhone a ~85% da largura, **1 pt ≈ 2,3 px**. Todos os valores em pt abaixo multiplicam por esse fator.
 
@@ -90,7 +91,7 @@
 - **Refração** (a lente curva nas bordas): em Chromium dá pra usar `backdrop-filter: url(#lens)` com `feDisplacementMap` só num anel de 6 a 10 px na borda. Caro no render; use em 1 elemento herói.
 - **Materiais padrão aproximados:** ultraThin `blur 20px, bg α 0,30`; thin `blur 24px, α 0,45`; regular `blur 30px, α 0,60`; thick `blur 40px, α 0,75` (branco no light, `#1C1C1E` no dark).
 - **Motion do vidro:** ao "tocar", scale 1 para 1,04 a 1,08 com mola bouncy e o especular acompanha; ao soltar, volta com mola smooth. Morph entre formas (cápsula vira menu) é o gesto mais "Liquid Glass" possível.
-- **Performance Remotion:** backdrop-filter em muitas camadas deixa o render lento; limite a 2 a 4 elementos de vidro por frame e pré-desfoque o fundo quando ele for estático.
+- **Performance de render:** backdrop-filter em muitas camadas deixa o render lento; limite a 2 a 4 elementos de vidro por frame e pré-desfoque o fundo quando ele for estático.
 
 ---
 

@@ -1,0 +1,2 @@
+/* Só o que é deste vídeo. O visual do formato (manchete, cards, mascote, contador, grade) já vem do kit/mascote.css. */
+.duas { height:300px; display:flex; align-items:center; justify-content:center; gap:90px; }
