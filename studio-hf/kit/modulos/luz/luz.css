@@ -1,0 +1,30 @@
+/* módulo luz: camada de pós-processamento pra cena DOM (grão, vinheta, halation, brilho, poço de luz, luz que passa).
+   REGRA: o .luz NÃO pode criar contexto de empilhamento nem isolamento (sem z-index, opacity, filter, transform):
+   o screen/overlay das camadas precisa misturar com a cena que está atrás. Ele fica por cima por ser o ÚLTIMO no DOM. */
+.luz { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
+.luz > * { position:absolute; inset:0; pointer-events:none; }
+
+/* poço de luz de cima (ambiente antes do objeto): clareia o alto do quadro com a cor da luz */
+.luz-poco { mix-blend-mode:screen;
+  background:radial-gradient(ellipse 75% 62% at 50% -12%, var(--luz-poco-cor, rgba(255,255,255,.10)) 0%, transparent 72%); }
+
+/* brilho nos destaques (bloom) e halation: filtro SVG (#luz-f-*) no CONTAINER do motion (#panel, .full ou .luz-filtro),
+   escrito pelo __init__.py. Limiar por luminância (azul saturado escuro não acende), desfoque, soma por screen.
+   (backdrop-filter + mix-blend-mode NÃO soma luz no render do Chrome: só mistura e lava a cor. Não usar.) */
+.luz-defs { position:absolute; width:0; height:0; overflow:hidden; }
+
+/* vinheta: escurece as bordas sem mexer no centro (elipse no formato do quadro) */
+.luz-vinheta { background:radial-gradient(ellipse 72% 72% at 50% 48%, transparent 52%, rgba(0,0,0,var(--luz-vin, .3)) 100%); }
+
+/* grão: ladrilho de ruído (média 128 = não muda o brilho) em overlay; maior que o quadro pra poder pular de lugar */
+.luz-grao { inset:auto; left:calc(var(--luz-gt, 256px) * -1); top:calc(var(--luz-gt, 256px) * -1);
+  width:calc(100% + var(--luz-gt, 256px) * 2); height:calc(100% + var(--luz-gt, 256px) * 2);
+  mix-blend-mode:overlay; opacity:var(--luz-grao, .08); background-size:var(--luz-gt, 256px) var(--luz-gt, 256px); }
+
+/* luz que passa: faixa diagonal macia que atravessa uma vez (soft-light: acende o conteúdo sem estourar) */
+.luz-passa-caixa { position:absolute; inset:0; overflow:hidden; pointer-events:none; border-radius:inherit; }
+.luz-passa { position:absolute; top:-50%; height:200%; left:0; pointer-events:none; mix-blend-mode:soft-light;
+  background:linear-gradient(90deg, transparent 0%, rgba(255,255,255,.0) 20%, rgba(255,255,255,var(--luz-passa, .7)) 50%, rgba(255,255,255,0) 80%, transparent 100%); }
+
+/* destaque com luz própria (o herói, UMA vez; anti-ia A3): brilho na cor do próprio elemento */
+.luz-heroi { filter:drop-shadow(0 0 18px color-mix(in srgb, currentColor 45%, transparent)) drop-shadow(0 0 60px color-mix(in srgb, currentColor 22%, transparent)); }

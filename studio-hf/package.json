@@ -2,13 +2,20 @@
   "name": "motion-studio-hf",
   "private": true,
   "description": "Motor HyperFrames da skill motion-designer (kit de peças + acervo). O motor Remotion legado fica em ../studio.",
-  "engines": {"node": ">=22"},
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.14.0",
     "@fontsource/geist": "5.3.0",
     "@fontsource/geist-mono": "5.3.0",
+    "@fontsource/instrument-serif": "^5.2.8",
     "@fontsource/inter-tight": "5.3.0",
+    "@fontsource/vt323": "^5.2.7",
     "@lobehub/icons-static-svg": "^1.95.1",
     "gsap": "3.14.2",
-    "hyperframes": "0.8.117"
+    "hyperframes": "0.8.117",
+    "postprocessing": "^6.36.4",
+    "three": "^0.170.0"
   }
 }

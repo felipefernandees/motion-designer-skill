@@ -1,0 +1,25 @@
+/* ESTILO TERMINAL RETRÔ CRT. Um fósforo só carrega tudo (derivado da cor da marca, ou âmbar/verde clássicos).
+   Tela curva com vinheta, scanline de 3 px, bloom no texto, cintilação e varredura por quadro (TERM). */
+.e-term { background:#030303; --e-grao:.07;
+  --fos:color-mix(in oklab, var(--dest) 72%, #fff 28%); --fos-esc:color-mix(in oklab, var(--dest) 55%, #000); --fos-bri:color-mix(in oklab, var(--dest) 18%, #fff);
+  --vidro:color-mix(in oklab, var(--dest) 4%, #050403); }
+.e-term[data-fosforo="ambar"] { --fos:#FFB547; --fos-esc:#8A4B0C; --fos-bri:#FFE7B8; --vidro:#0A0602; }
+.e-term[data-fosforo="verde"] { --fos:#5CFF8A; --fos-esc:#0E5A27; --fos-bri:#D8FFE4; --vidro:#020803; }
+/* a tela: vidro escuro tingido, cantos de tubo, sombra interna de curvatura */
+.e-term .e-term-tela { inset:34px 46px; border-radius:46px / 40px; background:radial-gradient(120% 110% at 50% 45%, color-mix(in oklab, var(--vidro) 92%, var(--fos)) 0%, var(--vidro) 70%);
+  overflow:hidden; box-shadow:inset 0 0 120px rgba(0,0,0,.85), inset 0 0 18px rgba(0,0,0,.9), 0 0 0 2px #111, 0 0 60px color-mix(in oklab, var(--fos) 10%, transparent); }
+.e-term .e-term-conteudo { position:absolute; inset:250px 130px 80px; font:400 96px/1.1 "VT323", "Geist Mono", monospace; color:var(--fos); letter-spacing:.01em;
+  text-shadow:0 0 2px var(--fos-bri), 0 0 12px var(--fos), 0 0 34px color-mix(in oklab, var(--fos) 70%, transparent), 0 0 80px color-mix(in oklab, var(--fos) 35%, transparent), -1.5px 0 0 rgba(255,60,60,.18), 1.5px 0 0 rgba(60,200,255,.2);
+  transform-origin:50% 50%; }
+.e-term .e-term-conteudo div { white-space:pre; }
+.e-term .dim { color:var(--fos-esc); text-shadow:0 0 8px color-mix(in oklab, var(--fos-esc) 60%, transparent); }
+.e-term .bri { color:var(--fos-bri); }
+.e-term .inv { background:var(--fos); color:var(--vidro); text-shadow:none; padding:0 .2em; }
+.e-term .e-term-cur { display:inline-block; width:.5em; height:.92em; vertical-align:-.12em; background:var(--fos); box-shadow:0 0 12px var(--fos); }
+.e-term .e-term-heroi { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; }
+.e-term .e-term-gigante { font-size:400px; line-height:.82; letter-spacing:-.01em; color:var(--fos-bri);
+  text-shadow:0 0 4px var(--fos-bri), 0 0 22px var(--fos), 0 0 70px var(--fos), 0 0 140px color-mix(in oklab, var(--fos) 50%, transparent); }
+/* física do tubo: scanline, reflexo diagonal, vinheta de curvatura, faixa de varredura */
+.e-term .e-term-scan { inset:0; pointer-events:none; background:repeating-linear-gradient(180deg, rgba(0,0,0,.36) 0 1px, transparent 1px 3px); mix-blend-mode:multiply; z-index:8; }
+.e-term .e-term-reflexo { inset:0; pointer-events:none; z-index:9; background:linear-gradient(118deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,0) 32%), radial-gradient(140% 120% at 50% 50%, transparent 58%, rgba(0,0,0,.55) 100%); }
+.e-term .e-term-varre { left:0; right:0; top:0; height:180px; pointer-events:none; z-index:7; background:linear-gradient(180deg, transparent, color-mix(in oklab, var(--fos) 7%, transparent) 60%, transparent); }

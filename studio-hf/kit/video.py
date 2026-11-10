@@ -170,6 +170,12 @@ class Video:
                     return w["t"]
         raise KeyError(f"palavra não encontrada: {palavra}" + (f" (fala {fala})" if fala is not None else ""))
 
+    def batidas(self, trilha=None, js=True):
+        """Ritmo da trilha no tempo do vídeo (módulo batida): R.b(n), R.forte(n), R.perto(t), R.plano([...]), R.impactos().
+        Põe const B + batida()/forte()/naBatida()/pulsoNaBatida() no anima.js. Doc: referencias/modulos/batida.md."""
+        from .modulos.batida.ritmo import Ritmo
+        return Ritmo.do_video(self, trilha=trilha, js=js)
+
     def tempos(self, **kw):
         """Dá nome aos momentos (vão pro anima.js como T.nome)."""
         self.T.update({k: round(float(v), 3) for k, v in kw.items()})

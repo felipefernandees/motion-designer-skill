@@ -1,0 +1,15 @@
+Módulo pixel (motion-designer)
+
+motor.js e __init__.py são código próprio desta skill.
+
+vendor/pixelfx/ é uma cópia sem alterações do diretório src/ do pixelfx:
+  https://github.com/patch-gg/pixelfx  (commit 044e12a45dc9cc312cec50ee606dfc98afe5adc2)
+  MIT License, Copyright (c) 2026 Patch e Copyright (c) 2026 Hugo Duprez. Texto completo em vendor/pixelfx/LICENSE.
+
+O próprio pixelfx credita, também em MIT:
+  - Sprite Fusion pixel art VFX, Copyright (c) 2026 Hugo Duprez (src/core/sim.js e os efeitos que dizem isso no topo).
+  - Hollow Crown, Copyright (c) 2026 rehan-remade (src/core/act.js).
+  Detalhes em vendor/pixelfx/NOTICE.md.
+
+NÃO foi copiada a fonte da galeria do pixelfx (gallery/fonts, "Patch Pixel"): ela não é coberta pela licença MIT.
+O motor usa só as fontes bitmap mini (3x5) e big (5x7) que estão em src/ e acrescenta os acentos do português.

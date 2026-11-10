@@ -1,0 +1,18 @@
+Módulo FÍSICA (motion-designer)
+
+Código próprio: fisica.js, fonte.js e __init__.py (escritos do zero para a skill).
+
+Bibliotecas copiadas para assets/fisica/ de cada vídeo no momento da montagem (vêm do node_modules do studio-hf, nada
+fica guardado neste repositório):
+
+- three.js (three.module.min.js e os addons RoomEnvironment, RoundedBoxGeometry e Reflector, com o import de 'three'
+  trocado por caminho relativo). Licença MIT. Copyright © 2010-2025 three.js authors. https://github.com/mrdoob/three.js
+- Rapier, pacote @dimforge/rapier3d-compat (rapier.es.js, wasm embutido). Licença Apache-2.0.
+  Copyright © 2020-2025 Dimforge EURL. https://github.com/dimforge/rapier.js
+- postprocessing (build/index.js, com o import de 'three' trocado por caminho relativo). Licença zlib.
+  Copyright © 2015 Raoul van Rüschen. https://github.com/pmndrs/postprocessing
+
+Inspiração (sem código copiado): react-three-rapier (MIT, Copyright © 2022 Poimandres,
+https://github.com/pmndrs/react-three-rapier). Daqui vem a gramática "corpo rígido + colisor + mundo com passo fixo";
+a execução aqui é outra: a simulação é ASSADA no carregamento e a timeline só toca de volta, porque o render do
+HyperFrames busca quadro a quadro e precisa do mesmo resultado em qualquer ordem.

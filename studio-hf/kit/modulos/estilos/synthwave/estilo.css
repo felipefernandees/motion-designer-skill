@@ -1,0 +1,14 @@
+/* ESTILO SYNTHWAVE NEON: título CROMADO em itálico pesado (degradê de metal com linha do horizonte no meio),
+   letreiro neon serifado na cor do segundo neon, scanline leve. --e-neon-a / --e-neon-b vêm do SYNTH.paleta(). */
+.e-synth { background:#0B0620; --e-neon-a:var(--dest); --e-neon-b:#FF5FA2; --e-grao:.08; }
+.e-synth .e-synth-tit { left:0; right:0; text-align:center; font:800 italic 170px/.9 "Inter Tight", "Geist", sans-serif; letter-spacing:-.04em; text-transform:uppercase;
+  background:linear-gradient(180deg, #E8F6FF 0%, #7FC8FF 40%, #FFFFFF 50%, #3A2A7A 51%, #FF6AA0 78%, #FFD08A 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+  -webkit-text-stroke:2px rgba(255,255,255,.55); filter:drop-shadow(0 6px 0 #1A0B3A) drop-shadow(0 0 30px color-mix(in srgb, var(--e-neon-a) 50%, transparent)); }
+.e-synth .e-synth-tit::after { content:attr(data-texto); position:absolute; inset:0; color:transparent; -webkit-text-stroke:0;
+  background:linear-gradient(100deg, transparent calc(var(--e-varre, -20) * 1%), rgba(255,255,255,.95) calc(var(--e-varre, -20) * 1% + 4%), transparent calc(var(--e-varre, -20) * 1% + 9%));
+  -webkit-background-clip:text; background-clip:text; }
+.e-synth .e-synth-neon { left:0; right:0; text-align:center; font:400 italic 110px/1 "Instrument Serif", serif; color:#FFF3FA;
+  text-shadow:0 0 6px #fff, 0 0 18px var(--e-neon-b), 0 0 42px var(--e-neon-b), 0 0 90px var(--e-neon-b); }
+.e-synth .e-synth-mono { font:600 30px/1 "Inter Tight", sans-serif; letter-spacing:.42em; text-transform:uppercase; color:color-mix(in srgb, var(--e-neon-a) 40%, #fff);
+  text-shadow:0 0 14px var(--e-neon-a); left:0; right:0; text-align:center; }
+.e-synth .e-synth-scan { inset:0; pointer-events:none; z-index:58; background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 2px, transparent 2px 4px); mix-blend-mode:multiply; }

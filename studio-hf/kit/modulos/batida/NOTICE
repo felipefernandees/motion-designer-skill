@@ -1,0 +1,11 @@
+Módulo BATIDA (motion-designer)
+
+1. librosa (https://github.com/librosa/librosa), licença ISC, Copyright (c) 2013--2026, librosa development team.
+   Usado como biblioteca (instalada à parte no Python isolado ~/.local/share/motion-batida/.venv), não copiado.
+
+2. video-shotcraft (https://github.com/Vincentwei1021/video-shotcraft), Apache License 2.0.
+   Método adaptado e reescrito (references/music-beat-sync.md): grade de batida por mínimos quadrados sobre as
+   batidas do beat_track, escolha entre candidatos 0,5x/1x/2x pela cobertura de ataques reais, separação de
+   percussão (hpss), ataques por faixa de frequência (grave/caixa/agudo), lista de golpes como CANDIDATOS a impacto
+   (no máximo 3 por vídeo, ≥16 batidas entre si), conferência de troca de cena em quadros e medida do desvio do
+   áudio renderizado. Nenhum arquivo do projeto foi copiado; textos traduzidos e adaptados em 2026-11-10.

@@ -1,0 +1,10 @@
+Módulo TRES (kit motion-designer): cena Three.js determinística dentro da composição HyperFrames.
+
+Código de terceiros USADO (não copiado pra esta pasta: o __init__.py liga os arquivos do node_modules em assets/m3d no
+momento de montar cada vídeo):
+  three.js r170 (three.module.js e examples/jsm: RoomEnvironment, SVGLoader, RoundedBoxGeometry, BufferGeometryUtils)
+  Copyright © 2010-2024 three.js authors. Licença MIT. https://github.com/mrdoob/three.js
+
+Todo o código desta pasta (tres.js, barras.js, logo.js, particulas.js, galeria.js, tres.css, __init__.py) foi escrito do
+zero para o kit; a técnica (RoomEnvironment+PMREM como luz de estúdio sem HDR, InstancedMesh, ExtrudeGeometry de SVG,
+pontos com shader) segue a documentação e os exemplos públicos do three.js (MIT).

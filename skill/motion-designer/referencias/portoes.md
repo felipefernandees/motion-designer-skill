@@ -49,7 +49,7 @@ Fonte: artigo do @0xMovez (passos 02 e 11). Vale em qualquer motor (HyperFrames 
    | Marca | branding certo (tokens), logo oficial na cor original, print conferido (é o produto citado e não outro parecido) |
    | Sincronia | a ação cai na palavra que ela ilustra (±3 quadros) |
    | Câmera intacta | `cor_camera.py` ok em todo motion que toca a câmera (abaixo) |
-   | Mesma família | lado a lado com o calibre já aprovado da série (style_guide), parece o mesmo filme; misturar linguagens (traço + card de borda) não passa de 6 (lição de 2026-11-03, 9A reprovada) |
+   | Mesma família | lado a lado com o calibre já aprovado da série (style_guide), parece o mesmo filme; segue a receita do estilo escolhido no seletor (`referencias/modulos/estilos.md`) do começo ao fim; misturar linguagens (traço + card de borda) não passa de 6 (lição de 2026-11-03, 9A reprovada) |
 3. **Caçar de propósito:** proibidos A1 a A7 (`anti-ia.md`), texto sobrepondo na troca, coisa deslizando sem mola, texto borrado, batida morta, bonequinho cartoon, frase palavra por palavra, câmera ficando transparente na entrada.
 4. **Os 3 piores problemas com o segundo de cada um**, corrigir, re-renderizar só o trecho, folhas novas, notas novas. Mínimo 2 rodadas; para quando tudo der 8+; no máximo 4 (se não chegar, mostra com a nota e o problema escrito).
 5. **Registro:** `review_log.md` na pasta do vídeo (ou da série): rodada, notas, 3 problemas, o que foi feito.

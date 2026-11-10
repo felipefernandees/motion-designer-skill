@@ -53,3 +53,7 @@ node_modules
 studio-hf/acervo/testes-ab/
 # planos e análises de trabalho de cada criador (citam projetos e caminhos pessoais)
 skill/*/PLANO-*.md
+
+# testes de módulo (renders, assets copiados, caches do Blender) e o canvas do Maestri
+studio-hf/acervo/_testes/
+.maestri/

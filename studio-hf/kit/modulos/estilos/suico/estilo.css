@@ -1,0 +1,15 @@
+/* ESTILO EDITORIAL SUÍÇO: papel cinza-claro, tinta preta, a cor da marca como ÚNICO sinal. Grade de 12 colunas
+   (margem 96, calha 24). Proibido: degradê, brilho, sombra, grão, mola, fade. Só tipografia, régua e bloco de cor. */
+.e-suico { --e-papel:color-mix(in srgb, var(--bg) 8%, #EAE9E5); --e-tinta:#111111; --e-margem:96px; --e-calha:24px;
+  --e-col:calc((1920px - 2 * var(--e-margem) - 11 * var(--e-calha)) / 12); background:var(--e-papel); color:var(--e-tinta); }
+.e-suico .e-sui-guia { inset:0 var(--e-margem); display:grid; grid-template-columns:repeat(12, 1fr); column-gap:var(--e-calha); opacity:var(--e-guias, 0); }
+.e-suico .e-sui-guia i { position:static; background:color-mix(in srgb, var(--dest) 10%, transparent); }
+.e-suico .e-sui-txt { font:500 64px/1.02 "Inter Tight", "Geist", sans-serif; letter-spacing:-.025em; }
+.e-suico .e-sui-txt.g { font-weight:800; font-size:150px; line-height:.9; letter-spacing:-.05em; }
+.e-suico .e-sui-txt.p { font-size:34px; font-weight:600; letter-spacing:-.005em; line-height:1.2; }
+.e-suico .e-sui-txt b { color:color-mix(in srgb, var(--dest) 86%, #000); font-weight:inherit; }  /* o sinal, escurecido só o bastante pra 3:1 no papel */
+.e-suico .e-sui-num { font:900 560px/.78 "Inter Tight", sans-serif; letter-spacing:-.075em; font-variant-numeric:tabular-nums; }
+.e-suico .e-sui-num .e-m { padding:0; margin:0; }
+.e-suico .e-sui-faca { height:6px; background:var(--e-tinta); transform-origin:0 50%; }
+.e-suico .e-sui-bloco { background:var(--dest); transform-origin:0 0; }
+.e-suico .e-m { padding-bottom:.14em; margin-bottom:-.14em; }

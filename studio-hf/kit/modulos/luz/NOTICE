@@ -1,0 +1,13 @@
+Módulo LUZ (kit motion-designer): pós-processamento das cenas DOM (luz.css, luz.js, __init__.py) e das cenas Three.js (luz3d.js).
+
+Código de terceiros USADO (ligado do node_modules em assets/m3d no momento de montar; nada copiado pra esta pasta):
+  postprocessing 6.36.4 (pmndrs). Copyright © 2015 Raoul van Rüschen. Licença zlib. https://github.com/pmndrs/postprocessing
+  three.js r170. Copyright © 2010-2024 three.js authors. Licença MIT.
+
+Referência de gramática (NENHUM código copiado; o kit não usa React):
+  react-postprocessing (pmndrs). Copyright (c) 2020 react-spring. Licença MIT. https://github.com/pmndrs/react-postprocessing
+  A ideia de "pilha de efeitos declarada em uma linha" (Bloom, DepthOfField, Noise, Vignette, ChromaticAberration) virou
+  os presets de luz3d.js (pos(p, "cinema")) e de __init__.py (luz.liga(v, "cinema")).
+
+A camada DOM (filtro SVG de brilho e halation com limiar por luminância, grão determinístico, vinheta, luz que passa,
+profundidade por camadas) foi escrita do zero para o kit.

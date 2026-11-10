@@ -1,0 +1,8 @@
+/* ESTILO AZULEJO / MOSAICO: parede pintada (AZULEJO.parede no canvas) e cartela lisa com texto serifado em cobalto
+   (a cor da marca puxada pro azul-tinta). Sombra só de relevo de cerâmica, nada de glow. */
+.e-azulejo { background:color-mix(in srgb, var(--bg) 30%, #CFC6B6); --e-cobalto:color-mix(in srgb, var(--dest) 62%, #14112E); --e-grao:.06; }
+.e-azulejo .e-azu-cartela { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--e-cobalto); }
+.e-azulejo .e-azu-tit { font:400 112px/.98 "Instrument Serif", "Geist", serif; letter-spacing:-.01em; }
+.e-azulejo .e-azu-tit em { font-style:italic; }
+.e-azulejo .e-azu-sub { margin-top:22px; font:600 30px/1.2 "Geist", sans-serif; letter-spacing:.32em; text-transform:uppercase; color:color-mix(in srgb, var(--e-cobalto) 75%, #3A3020); }
+.e-azulejo .e-azu-num { font:400 220px/1 "Instrument Serif", serif; color:var(--e-cobalto); }

@@ -1,0 +1,75 @@
+/* COMPONENTES DE INTERFACE consagrados (os que mais aparecem nos pacotes de prompt de motion de UI): toggle, pílula de
+   status, botão com estado, barra de progresso, notificação, player e cursor. Tamanhos de VÍDEO (1080p: nada de 14 px).
+   Tema claro por padrão; .ui-escuro no componente (ou num pai) troca pro escuro. Acento = --dest do branding. */
+.ui { --ui-sup:#FFFFFF; --ui-sup2:#E6E6EA; --ui-txt:#0B0B0C; --ui-mut:#6B6B73; --ui-borda:rgba(0,0,0,.08); --ui-acento:var(--dest);
+  --ui-ok:#22C55E; --ui-ok-txt:#15803D; --ui-alerta:#F5A524; --ui-erro:#E5484D; --ui-fila:#A1A1AA;
+  --ui-sombra:0 1px 1px rgba(0,0,0,.04), 0 6px 14px -4px rgba(0,0,0,.08), 0 24px 48px -12px rgba(0,0,0,.16);
+  position:absolute; translate:-50% -50%; font-family:"Geist", "Inter Tight", system-ui, sans-serif; color:var(--ui-txt); -webkit-font-smoothing:antialiased; }
+.ui-escuro .ui, .ui.ui-escuro { --ui-sup:#17181C; --ui-sup2:#2A2B32; --ui-ok-txt:#4ADE80; --ui-txt:#F4F4F6; --ui-mut:#9C9CA6; --ui-borda:rgba(255,255,255,.09);
+  --ui-sombra:0 1px 0 rgba(255,255,255,.05) inset, 0 10px 24px -6px rgba(0,0,0,.5), 0 30px 60px -12px rgba(0,0,0,.6); }
+.ui > * { position:relative; }
+
+/* toggle: a ponta da frente estica antes da de trás (duas molas) */
+.ui-toggle { width:136px; height:78px; border-radius:99px; background:var(--ui-sup2); box-shadow:inset 0 0 0 1px var(--ui-borda), inset 0 2px 4px rgba(0,0,0,.06); }
+.ui-toggle .ui-tg-knob { position:absolute; left:9px; top:9px; width:60px; height:60px; border-radius:99px; background:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,.18), 0 4px 10px rgba(0,0,0,.12); }
+.ui-tg-linha { display:flex; align-items:center; gap:30px; }
+.ui-rot { white-space:nowrap; font-weight:500; font-size:36px; letter-spacing:-.01em; }
+
+/* pílula de status (Building / Deployed): ponto com anel pulsando, texto que troca com desfoque */
+.ui-pil { display:inline-flex; align-items:center; gap:18px; height:78px; padding:0 34px 0 28px; border-radius:99px; background:var(--ui-sup);
+  box-shadow:var(--ui-sombra), inset 0 0 0 1px var(--ui-borda); font-weight:500; font-size:34px; letter-spacing:-.01em; white-space:nowrap; }
+.ui-pil .ui-pil-dot { width:18px; height:18px; border-radius:50%; background:var(--ui-fila); flex:none; }
+.ui-pil .ui-pil-dot i { position:absolute; inset:0; border-radius:50%; background:inherit; }
+.ui-pil .ui-pil-txt { display:grid; }
+.ui-pil .ui-pil-txt > span { grid-area:1 / 1; }
+.ui-pil .ui-pil-meta { color:var(--ui-mut); font:500 28px/1 "Geist Mono", monospace; padding-left:18px; border-left:1px solid var(--ui-borda); }
+
+/* botão com estado: texto → spinner (vira círculo) → check → texto final */
+.ui-btn { height:100px; border-radius:99px; background:var(--ui-acento); color:#fff; display:flex; align-items:center; justify-content:center;
+  font-weight:600; font-size:36px; letter-spacing:-.01em; box-shadow:0 1px 0 rgba(255,255,255,.25) inset, 0 10px 24px -8px color-mix(in srgb, var(--ui-acento) 70%, transparent); overflow:hidden; }
+.ui-btn > * { position:absolute; white-space:nowrap; display:flex; align-items:center; gap:14px; }
+.ui-btn svg { width:46px; height:46px; }
+.ui-btn .ui-btn-fim svg { width:38px; height:38px; }
+
+/* barra de progresso: trilho, preenchimento com brilho correndo, porcentagem tabular */
+.ui-prog { width:820px; padding:34px 38px 38px; border-radius:30px; background:var(--ui-sup); box-shadow:var(--ui-sombra), inset 0 0 0 1px var(--ui-borda); }
+.ui-prog .ui-prog-topo { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:24px; font-weight:500; font-size:34px; letter-spacing:-.01em; }
+.ui-prog .ui-prog-topo .pct { font:500 32px/1 "Geist Mono", monospace; font-variant-numeric:tabular-nums; color:var(--ui-mut); }
+.ui-prog .ui-prog-rot { display:grid; } .ui-prog .ui-prog-rot > span { grid-area:1 / 1; }
+.ui-prog .ui-prog-trilho { height:16px; border-radius:99px; background:var(--ui-sup2); overflow:hidden; box-shadow:inset 0 1px 2px rgba(0,0,0,.08); }
+.ui-prog .ui-prog-barra { height:100%; width:100%; border-radius:99px; background:var(--ui-acento); transform-origin:0 50%; transform:scaleX(0); overflow:hidden; position:relative; }
+.ui-prog .ui-prog-barra i { position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); width:30%; }
+
+/* notificação (toast): ícone, título, linha de apoio */
+.ui-toast { display:flex; align-items:center; gap:24px; min-width:640px; padding:26px 40px 26px 26px; border-radius:30px; background:var(--ui-sup);
+  box-shadow:var(--ui-sombra), inset 0 0 0 1px var(--ui-borda); }
+.ui-toast .ui-toast-ico { width:72px; height:72px; border-radius:22px; display:flex; align-items:center; justify-content:center; flex:none;
+  background:color-mix(in srgb, var(--ui-acento) 14%, var(--ui-sup)); color:var(--ui-acento); }
+.ui-toast .ui-toast-ico svg { width:40px; height:40px; }
+.ui-toast b { display:block; font-weight:600; font-size:36px; letter-spacing:-.015em; }
+.ui-toast span { display:block; margin-top:6px; font-size:28px; color:var(--ui-mut); }
+.ui-toast .ui-toast-hora { margin-left:auto; align-self:flex-start; font:500 24px/1 "Geist Mono", monospace; color:var(--ui-mut); padding-left:30px; }
+
+/* player: capa, faixa, artista, barra arrastável, tempos, play/pause que se transforma */
+.ui-player { width:900px; padding:30px; border-radius:40px; background:var(--ui-sup); box-shadow:var(--ui-sombra), inset 0 0 0 1px var(--ui-borda);
+  display:grid; grid-template-columns:200px 1fr; column-gap:34px; align-items:center; }
+.ui-player .ui-pl-capa { width:200px; height:200px; border-radius:24px; overflow:hidden;
+  background:radial-gradient(120% 90% at 20% 10%, color-mix(in srgb, var(--ui-acento) 40%, #fff), var(--ui-acento) 45%, color-mix(in srgb, var(--ui-acento) 50%, #000)); }
+.ui-player .ui-pl-capa i { position:absolute; bottom:22px; width:12px; border-radius:6px; background:rgba(255,255,255,.85); transform-origin:50% 100%; }
+.ui-player .ui-pl-tit { font-weight:600; font-size:40px; letter-spacing:-.02em; }
+.ui-player .ui-pl-art { font-size:30px; color:var(--ui-mut); margin-top:4px; }
+.ui-player .ui-pl-linha { display:flex; align-items:center; gap:26px; margin-top:26px; }
+.ui-player .ui-pl-play { width:84px; height:84px; border-radius:50%; background:var(--ui-txt); flex:none; display:flex; align-items:center; justify-content:center; }
+.ui-player .ui-pl-play svg { width:40px; height:40px; }
+.ui-player .ui-pl-barra { flex:1; }
+.ui-player .ui-pl-barra, .ui-player .ui-pl-trilho, .ui-player .ui-pl-play, .ui-player .ui-pl-capa { position:relative; }
+.ui-player .ui-pl-trilho { height:12px; border-radius:99px; background:var(--ui-sup2); }
+.ui-player .ui-pl-cheio { position:absolute; left:0; top:0; height:100%; border-radius:99px; background:var(--ui-acento); width:0; }
+.ui-player .ui-pl-pino { position:absolute; top:50%; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.06); }
+.ui-player .ui-pl-tempos { display:flex; justify-content:space-between; margin-top:14px; font:500 24px/1 "Geist Mono", monospace; color:var(--ui-mut); font-variant-numeric:tabular-nums; }
+
+/* cursor: a seta clássica com sombra, anel no clique */
+.ui-cursor { position:absolute; width:56px; height:56px; z-index:70; translate:-6px -4px; filter:drop-shadow(0 4px 8px rgba(0,0,0,.28)); }
+.ui-cursor svg { width:100%; height:100%; }
+.ui-cursor .ui-cur-anel { position:absolute; left:-24px; top:-24px; width:56px; height:56px; border-radius:50%; border:4px solid var(--dest); opacity:0; }

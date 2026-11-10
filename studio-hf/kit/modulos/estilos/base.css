@@ -1,0 +1,17 @@
+/* Módulo ESTILOS · base comum. Cada estilo vive dentro de .e-<nome> (escopo) e lê as variáveis do branding
+   (--bg, --fg, --dest, --dest-esc, --mut, --ok, --f-texto ...) pra derivar a própria paleta. */
+.stage > .e-palco, .e-palco { position:absolute; inset:0; overflow:hidden; }
+.e-palco > * { position:absolute; }
+.e-cheio { inset:0; }
+.e-centro { inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.e-palco canvas { position:absolute; left:0; top:0; display:block; }
+
+/* grão vivo (EST.grao anima a posição por quadro) e vinheta: camadas de acabamento, acima do conteúdo */
+.e-grao { inset:-8px; pointer-events:none; mix-blend-mode:overlay; opacity:var(--e-grao, .1); z-index:60; background-size:256px 256px; }
+.e-vinheta { inset:0; pointer-events:none; z-index:59; background:radial-gradient(120% 95% at 50% 45%, transparent 52%, rgba(0,0,0,var(--e-vinheta, .32)) 100%); }
+/* fibra de papel (EST.papel): multiplica de leve sobre a cor da folha */
+.e-fibra { inset:0; pointer-events:none; mix-blend-mode:soft-light; opacity:var(--e-fibra, .55); background-size:512px 512px; }
+
+/* entrada por máscara: <div class="e-m"><span>texto</span></div> (o texto desliza de dentro do recorte) */
+.e-m { position:relative; display:block; overflow:hidden; padding:.06em .02em .12em; margin:-.06em -.02em -.12em; }
+.e-m > * { display:block; }

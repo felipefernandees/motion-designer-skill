@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Renderiza um vídeo no formato certo. Uso: render.py <video> <saida-sem-extensao> [--rascunho] [--fps 30] [--webm]
+"""Renderiza um vídeo no formato certo. Uso: render.py <video> <saida-sem-extensao> [--rascunho] [--fps 30] [--webm] [--4k]
+  --4k: 3840x2160 (o canvas 3D dos módulos acompanha a densidade).
   editado (reels pronto) e horizontal (16:9): sai .mp4 H.264 com o áudio (fala + efeitos + trilha).
   overlay (só o motion): sai .mov ProRes 4444 COM TRANSPARÊNCIA, pra jogar por cima no Premiere, After Effects ou CapCut.
     --webm gera também um .webm VP9 com alfa (leve, pra editor/navegador que não abre ProRes).
@@ -11,6 +12,7 @@ from comum import falha, hyperframes, meta, montar, precisa, projeto
 
 args = sys.argv[1:]
 rascunho, webm, fps = "--rascunho" in args, "--webm" in args, "30"
+quatro_k = (["--resolution", "4k"] if "--4k" in args else [])
 if "--fps" in args:
     fps = args[args.index("--fps") + 1]
 pos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] != "--fps")]
@@ -31,7 +33,7 @@ def sonda(arq):
 
 if m["formato"] == "overlay":
     out = base.with_suffix(".mov")
-    hyperframes(["render", "--format", "mov", "--fps", fps, "-o", out, "--quiet"], p)
+    hyperframes(["render", "--format", "mov", "--fps", fps] + quatro_k + ["-o", out, "--quiet"], p)
     s = sonda(out)
     if not any("yuva" in x or "rgba" in x or "argb" in x for x in s):
         falha(f"o .mov saiu SEM canal alfa ({s}); não entregue como overlay")
@@ -42,5 +44,5 @@ if m["formato"] == "overlay":
         print(w)
 else:
     out = base.with_suffix(".mp4")
-    hyperframes(["render", "--format", "mp4", "--fps", fps, "--quality", qualidade, "-o", out, "--quiet"], p)
+    hyperframes(["render", "--format", "mp4", "--fps", fps, "--quality", qualidade] + quatro_k + ["-o", out, "--quiet"], p)
     print(f"{out}  ({' '.join(sonda(out))})")

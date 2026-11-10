@@ -1,0 +1,7 @@
+/* módulo tres: canvas do Three.js ocupa o palco da cena; rótulos em DOM presos a pontos 3D (p.prende) */
+.t3-tela { position:absolute; left:0; top:0; width:100%; height:100%; display:block; }
+.t3-rotulos { position:absolute; inset:0; pointer-events:none; }
+.t3-rotulo { position:absolute; left:0; top:0; white-space:nowrap; will-change:transform; }
+/* valor em cima da pilha: número grande, dígitos tabulares, fonte de número do branding */
+.t3-valor { font-family:var(--f-num); font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.03em; color:var(--fg); }
+.t3-eixo { font-family:var(--f-texto); font-weight:600; color:var(--mut); letter-spacing:-.01em; }

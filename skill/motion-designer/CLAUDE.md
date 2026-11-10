@@ -9,6 +9,7 @@
 | Linguagem de movimento (mola física, curvas, verbos, peças animadas) | `studio-hf/kit/kit.js` |
 | Visual base (camadas do reels, vidro, janela, cursor, celular, legenda) | `studio-hf/kit/kit.css` |
 | Peças prontas (HTML) | `studio-hf/kit/pecas.py` (importadas como `P`) |
+| Módulos (estilos, tres, luz, fisica, blender, batida, receitas, pixel, personagem) | `studio-hf/kit/modulos/<nome>/` (código + `NOTICE` da licença de terceiros); doc de cada um em `referencias/modulos/<nome>.md`; quem escolhe é o `referencias/modulos/seletor.md` |
 | Montador (formatos, câmera, legenda, som, trilha, assets) | `studio-hf/kit/video.py` (classe `Video`) |
 | Brandings + qual é o padrão | `studio-hf/kit/brandings/apple.json` (neutro, no Git); os do criador em `kit/brandings/pessoais/<nome>.json` (fora do Git, carregados sozinhos); o padrão fica no `perfil.md` |
 | Vídeos feitos (código) | `studio-hf/acervo/<topico>/<slug>/` (`montar.py` + `estilo.css` + `anima.js` + `midia/`); pessoais em `acervo/pessoal/` (fora do Git) |
@@ -96,4 +97,7 @@ Peça boa que nasceu dentro de um vídeo e serviria em outro: promover pro kit (
 - A fonte de título de marca real é licenciada: nunca baixar da LP de referência, achar equivalente livre.
 - Mídia só deste vídeo (foto de perfil, print, thumb) vai em `midia/` na pasta do vídeo e é referenciada como `midia/arquivo.jpg`.
 - O `check` do HyperFrames avisa "nested_structure_needs_subcomposition" e "container_overflow" nas cenas: são avisos de organização do Studio e do zoom que passa da borda do painel (recortado de propósito). Erro é o que não pode sobrar.
+- **Nome repetido com o kit quebra o vídeo inteiro:** o `anima.js` roda no mesmo escopo do `kit.js`, então declarar `const chega`, `entra`, `mola`, `zoom`... dá "Identifier has already been declared" e nada anima (a folha mostra tudo empilhado e parado). Verbo próprio do vídeo ganha nome que o kit não usa (ex.: `vem`). O `check` acusa como `invalid_inline_script_syntax`.
+- **`position:absolute` só vale pros filhos diretos do `.stage`.** Elemento dentro de um container seu (ex.: `#cam > #forma`) precisa de `position:absolute` explícito no CSS, senão `left`/`top` são ignorados e ele nasce no canto de cima.
+- **`fromTo` com `autoAlpha` só no "de":** repita o `autoAlpha: 1` no "para", senão o elemento pode continuar invisível depois de um `set` de esconder no começo.
 - Node 22 é obrigatório pro HyperFrames; os scripts `motor/hf/*.py` procuram sozinhos (PATH, nvm, fnm). Pra rodar a CLI na mão: `source ~/.nvm/nvm.sh && nvm use 22`.

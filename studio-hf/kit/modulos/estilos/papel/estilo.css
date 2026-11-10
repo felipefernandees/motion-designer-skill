@@ -1,0 +1,16 @@
+/* ESTILO PAPEL RECORTADO EM CAMADAS COM LUZ. O mundo (folhas, luz) é canvas (PAPEL.palco);
+   título e rótulos são PAPEL também: faixa e placas de papel creme com fibra, sombra de folha e dobradiça. */
+.e-papel { background:#0E1532; --e-grao:0; }
+.e-papel .e-papel-cam { inset:0; pointer-events:none; }
+.e-papel .e-papel-cam > * { position:absolute; }
+/* placa num palito: papel creme, cantos cortados à mão (clip-path levemente irregular), sombra de folha */
+.e-papel .e-papel-placa { display:flex; flex-direction:column; align-items:center; filter:drop-shadow(4px 6px 5px rgba(8,6,20,.45)); }
+.e-papel .e-papel-placa .pl { position:relative; overflow:hidden; background:#F4EAD6; color:#1B1712; padding:18px 34px 20px; font:400 64px/1 "Instrument Serif", "Geist", serif; letter-spacing:-.01em; white-space:nowrap; background-size:512px; background-blend-mode:soft-light;
+  clip-path:polygon(1.5% 4%, 30% 0, 62% 2.5%, 99% 0, 97.5% 52%, 100% 97%, 64% 100%, 28% 97.5%, 0 100%, 2% 48%); }
+.e-papel .e-papel-placa .pl i { font-style:italic; color:var(--dest-esc); }
+.e-papel .e-papel-placa .pl small { display:block; font:600 24px/1 "Geist", sans-serif; letter-spacing:.14em; text-transform:uppercase; color:color-mix(in srgb, #1B1712 55%, transparent); margin-bottom:10px; }
+.e-papel .e-papel-placa .pau { width:10px; height:var(--pau, 120px); background:linear-gradient(90deg, #C9A06A, #9C7446); }
+/* faixa de título: tira de papel que cresce a partir da borda */
+.e-papel .e-papel-faixa { left:0; top:72px; padding:22px 56px 26px 120px; background:#F4EAD6; color:#1B1712; font:400 96px/1 "Instrument Serif", "Geist", serif; letter-spacing:-.015em; background-size:512px; background-blend-mode:soft-light;
+  clip-path:polygon(0 0, 97% 3%, 100% 52%, 98.5% 100%, 0 96%); filter:drop-shadow(5px 8px 6px rgba(8,6,20,.5)); }
+.e-papel .e-papel-faixa i { color:var(--dest-esc); }

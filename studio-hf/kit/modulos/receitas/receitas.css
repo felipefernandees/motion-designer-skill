@@ -1,0 +1,52 @@
+/* Módulo RECEITAS: visual dos modelos implementados (revelacao_heroi, trio_recursos, ambiente).
+   Só variáveis do branding; nada de cor fixa a não ser branco/preto de luz e sombra. */
+
+/* ---- ambiente: luz antes do objeto (poço de luz, atmosfera desfocada, vinheta, grão) ---- */
+.rc-amb { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.rc-cone { position:absolute; left:50%; top:-30%; width:120%; height:150%; margin-left:-60%;
+  background:radial-gradient(ellipse 38% 55% at 50% 18%, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 38%, transparent 72%); transform-origin:50% 0; }
+.rc-atmos { position:absolute; border-radius:50%; filter:blur(90px); }
+/* halo maior que o herói: a luz vaza pelas bordas dele (profundidade), não fica escondida atrás */
+.rc-atmos.a1 { width:1700px; height:1000px; left:50%; top:54%; margin:-500px 0 0 -850px;
+  background:radial-gradient(ellipse, color-mix(in srgb, var(--dest) 30%, transparent) 0%, color-mix(in srgb, var(--dest) 10%, transparent) 45%, transparent 70%); }
+.rc-atmos.a2 { width:700px; height:500px; left:12%; top:68%; margin:-250px 0 0 -350px;
+  background:radial-gradient(circle, color-mix(in srgb, var(--dest-esc) 26%, transparent) 0%, transparent 70%); }
+.rc-vinheta { position:absolute; inset:0; background:radial-gradient(ellipse 75% 70% at 50% 46%, transparent 55%, rgba(0,0,0,.62) 100%); }
+.rc-grao { position:absolute; inset:-200px; opacity:.09; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.6 -.3'/></filter><rect width='256' height='256' filter='url(%23n)'/></svg>"); }
+
+/* ---- revelação do herói ---- */
+.rc-palco { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; perspective:2400px; }
+.rc-flash { position:absolute; inset:0; pointer-events:none; opacity:0; z-index:6;
+  background:radial-gradient(ellipse 55% 55% at 50% 48%, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 45%, transparent 75%); mix-blend-mode:screen; }
+.rc-cam { position:relative; flex:none; transform-style:preserve-3d; z-index:2; }
+.rc-h { position:absolute; inset:0; border-radius:var(--r-card); overflow:hidden; background:var(--sup);
+  box-shadow:0 60px 140px rgba(0,0,0,.6), 0 18px 40px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.10); }
+.rc-h-in { position:absolute; inset:0; }
+/* borda de luz (rim): acende na revelação */
+.rc-borda { position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14), inset 0 1.5px 0 rgba(255,255,255,.35);
+  background:linear-gradient(180deg, rgba(255,255,255,.06), transparent 22%); }
+/* brilho especular: atravessa UMA vez */
+.rc-sheen { position:absolute; top:-20%; bottom:-20%; left:0; width:38%; pointer-events:none; opacity:0;
+  background:linear-gradient(100deg, transparent 0%, rgba(255,255,255,.0) 20%, rgba(255,255,255,.13) 48%, rgba(255,255,255,.0) 76%, transparent 100%); }
+/* sombra de contato + reflexo de luz no "chão" */
+.rc-sombra { position:absolute; left:8%; right:8%; bottom:-70px; height:120px; border-radius:50%;
+  background:radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--dest) 30%, transparent) 0%, transparent 70%); filter:blur(30px); opacity:0; }
+.rc-linha { position:absolute; left:0; right:0; bottom:7%; display:flex; justify-content:center; overflow:hidden; padding:0 0 .12em; z-index:4; }
+.rc-linha-in { font-family:var(--f-display); font-weight:700; font-size:64px; letter-spacing:-.035em; line-height:1.1; color:var(--fg); text-align:center; }
+.rc-linha-in em { font-style:normal; color:var(--dest); }
+
+/* ---- trio de recursos: cards sólidos por cima da borda do herói ---- */
+.rc-trio { position:absolute; inset:0; pointer-events:none; z-index:5; display:flex; align-items:center; justify-content:center; }
+.rc-item { position:absolute; left:50%; top:50%; width:0; height:0; display:flex; align-items:center; justify-content:center; }
+.rc-item-in { flex:none; display:flex; align-items:center; gap:22px; padding:26px 38px 26px 28px; border-radius:calc(var(--r-card) * .9); white-space:nowrap;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--sup) 92%, #fff 8%), var(--sup));
+  box-shadow:0 40px 90px rgba(0,0,0,.55), 0 10px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.07);
+  font-family:var(--f-display); font-weight:650; font-size:58px; letter-spacing:-.03em; color:var(--fg); }
+.rc-ic { width:80px; height:80px; border-radius:20px; flex:none; display:flex; align-items:center; justify-content:center; color:var(--dest);
+  background:color-mix(in srgb, var(--dest) 14%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--dest) 30%, transparent); }
+.rc-ic svg, .rc-ic img, .rc-ic .k-logo { width:46px; height:46px; display:block; }
+/* anel de destaque do recurso da vez */
+.rc-item-in::after { content:""; position:absolute; inset:-3px; border-radius:inherit; box-shadow:0 0 0 3px var(--dest), 0 0 40px color-mix(in srgb, var(--dest) 40%, transparent); opacity:var(--aceso, 0); }
+.rc-item-in { position:relative; }

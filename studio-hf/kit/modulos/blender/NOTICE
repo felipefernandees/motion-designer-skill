@@ -1,0 +1,15 @@
+Módulo BLENDER (motion-designer)
+
+Código próprio: cena.py (roda dentro do Blender via bpy) e __init__.py (chama o Blender, converte e põe a camada na
+composição), escritos do zero para a skill.
+
+Dependências externas (não vêm no repositório, cada criador instala):
+- Blender (GPL-2.0-or-later, Blender Foundation, https://www.blender.org). O módulo só CHAMA o Blender como programa
+  (`blender -b -P cena.py`); nenhum código do Blender é copiado. Os quadros que o Blender gera são do criador.
+- ffmpeg (LGPL/GPL, https://ffmpeg.org): converte a sequência PNG em WebM VP9 com alfa e em ProRes 4444.
+- Fontes do branding lidas pelo Blender a partir do @fontsource do studio-hf (licença SIL OFL de cada família).
+
+Inspiração (sem código copiado): MCP for Blender / blender-mcp (MIT, Copyright © 2025 Siddharth Ahuja,
+https://github.com/ahujasid/mcp-for-blender). O MCP conversa com um Blender aberto, ao vivo; este módulo faz o
+contrário de propósito: Blender sem interface, roteirizado e reprodutível, pra caber no render quadro a quadro. O uso do
+MCP como opção está documentado em referencias/modulos/blender.md.

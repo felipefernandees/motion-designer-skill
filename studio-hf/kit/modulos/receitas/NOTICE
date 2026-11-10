@@ -1,0 +1,9 @@
+Módulo RECEITAS (motion-designer)
+
+Ideias e gramática adaptadas do video-shotcraft (https://github.com/Vincentwei1021/video-shotcraft),
+Apache License 2.0: receitas fechadas de vídeo de lançamento (cartas de plano em references/shots/), o arco de
+energia de promo (references/sequences/promo-energy-arc.md) e regras de ritmo e estética (references/aesthetic-rules.md:
+hold de 1 s na marca, um brilho especular por herói, um protagonista no começo, uma técnica protagonista só uma vez,
+texto lido ≥5% da altura do quadro). As cartas citadas em catalogo.py são só referência de estudo.
+Nenhum código ou texto do projeto foi copiado: catálogo, modelos (HTML/CSS/JS) e documentação foram escritos do zero
+em 2026-11-10 para o kit HyperFrames desta skill.

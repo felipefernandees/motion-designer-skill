@@ -1,0 +1,51 @@
+Módulo ESTILOS da skill motion-designer: avisos de origem e licenças
+=====================================================================
+
+1) lemo-opuscar (https://github.com/lemomo-ai/lemo-opuscar)
+   Copyright (c) 2026 LemoLab. Código e docs sob licença MIT (texto abaixo).
+   Filmes e stills de demo sob CC BY 4.0: NENHUM filme, still, voz ou música do repositório foi copiado pra cá.
+
+   O que veio de lá:
+   - isometrico/estilo.js: ADAPTADO do motor styles/iso-infographic/demo/engine.js (projeção isométrica,
+     três tons por face, ordenação do pintor, pin, anel, pessoa, ícones). Trocamos o ease "back" pela mola
+     física do kit, a fonte pela variável --e-iso-fonte e somamos paleta do branding, câmera, chão, placa e queda.
+   - Gramática (regras de estilo, reescritas do zero em código nosso): ascii-crt (terminal), papercut-red,
+     paper-lantern e paper-popup (papel), ink-wash e watercolor (nanquim), blueprint, swiss-motion (suíço),
+     dark-keynote e glass-product (vidro), iso-infographic (isometrico).
+
+   MIT License
+
+   Copyright (c) 2026 LemoLab
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+2) awesome-opus5-5-videos (https://github.com/yihui-dev/awesome-opus5-5-videos)
+   Copyright (c) 2026 yihui-dev, MIT só na curadoria. Os prompts pertencem aos autores de cada um.
+   Usamos SÓ a contagem de padrões (quais componentes de interface e quais movimentos se repetem) pra escolher
+   os componentes de ui/. Nenhum texto de prompt foi copiado.
+
+3) opus-video-prompts (https://github.com/joeseesun/opus-video-prompts)
+   Sem licença declarada. Usamos SÓ a gramática (padrões de movimento de interface: botão que vira spinner e check,
+   toggle de duas molas, toast de fechamento, player com morph). Nenhum código nem texto copiado; tudo escrito do zero.
+
+4) Fontes (copiadas pra assets/fontes do vídeo pelo __init__.py, de node_modules/@fontsource):
+   Instrument Serif e VT323 (SIL OFL 1.1), Inter Tight, Geist e Geist Mono (SIL OFL 1.1).
+
+5) Pontos: base no acervo/pessoal/core-dots do próprio projeto, generalizado (rampa pela marca, três modos).
+   Azulejo, ui/ e base.js: código próprio do módulo.

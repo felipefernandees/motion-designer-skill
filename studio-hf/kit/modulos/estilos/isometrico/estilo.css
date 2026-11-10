@@ -1,0 +1,12 @@
+/* ESTILO ISOMÉTRICO EXPLICATIVO (claro): diorama em projeção isométrica verdadeira, 3 tons por face, sem contorno.
+   O mundo é desenhado em canvas pelo ISO.palco; aqui ficam o fundo, o título e a legenda (camada de tela). */
+.e-iso { background:color-mix(in srgb, var(--bg) 45%, #F3EADB); --e-iso-tinta:color-mix(in srgb, var(--fg) 50%, #2E2522); --e-iso-fonte:"Geist"; --e-grao:.06; }
+.e-iso .e-iso-tit { left:0; right:0; top:64px; text-align:center; font:700 92px/1 var(--e-iso-fonte), "Geist", sans-serif; letter-spacing:-.035em; color:var(--e-iso-tinta); z-index:5;
+  text-shadow:0 0 18px color-mix(in srgb, var(--bg) 45%, #F3EADB), 0 0 6px color-mix(in srgb, var(--bg) 45%, #F3EADB); }
+.e-iso .e-iso-tit b { color:var(--dest-esc); font-weight:inherit; }
+.e-iso .e-iso-tit .e-m { display:inline-block; vertical-align:top; }
+/* legenda de mapa (cartão claro, borda de tinta, cubinho de legenda) */
+.e-iso .e-iso-leg { left:50%; bottom:56px; translate:-50% 0; display:flex; align-items:center; gap:18px; padding:20px 36px 22px 26px; border-radius:16px; z-index:5;
+  background:color-mix(in srgb, var(--bg) 30%, #FBF4E6); border:2.5px solid var(--e-iso-tinta); font:600 54px/1 var(--e-iso-fonte), "Geist", sans-serif; color:var(--e-iso-tinta); }
+.e-iso .e-iso-cubo { width:40px; height:40px; flex:none; }
+.e-iso .e-iso-leg b { color:var(--dest-esc); font-weight:700; }
