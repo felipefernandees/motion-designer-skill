@@ -7,12 +7,12 @@ Uso no montar.py (depois de criar o Video e as cenas, ANTES de v.montar()):
     v.cena("p1", 0, 6, personagem.tela("tela", v.formato), sem_saida=True)
     personagem.liga(v, "cena_personagem.js")
 
-Com o mascote do criador (sprites gerados por motor/hf/mascote_sprites.py, em public/pessoal/mascotes/<nome>/sprites/):
+Com o mascote do criador (sprites gerados por motor/mascote_sprites.py, em public/pessoal/mascotes/<nome>/sprites/):
 
     m = personagem.mascote(v, "felipe", poses={"neutro": "ok", "feliz": "joinha", "triste": "ombros"})
     personagem.liga(v, "cena_personagem.js", mascotes={"felipe": m})      # na cena: window.PERSONAGEM_MASCOTES.felipe
 
-O `cena_personagem.js` é um ES module: `import { cena, kf } from "personagem";` (API no doc referencias/modulos/personagem.md).
+O `cena_personagem.js` é um ES module: `import { cena, kf } from "personagem";` (API no doc doutrina/modulos/personagem.md).
 """
 import json
 from pathlib import Path
@@ -41,7 +41,7 @@ def mascote(v, nome, poses=None):
     meta_p = acha(f"pessoal/mascotes/{nome}/sprites/mascote.json")
     if not meta_p:
         raise SystemExit(f"personagem: mascote '{nome}' não encontrado em public/pessoal/mascotes/{nome}/sprites/ "
-                         "(gere com motor/hf/mascote_sprites.py)")
+                         "(gere com motor/mascote_sprites.py)")
     meta = json.loads(meta_p.read_text())
     usadas = sorted(set((poses or {}).values()) or set(meta.get("poses", [])))
     sprites = {}

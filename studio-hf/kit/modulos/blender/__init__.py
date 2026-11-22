@@ -11,7 +11,7 @@ Uso no montar.py:
     v.cena("c1", 0, 4, "<h1 class='titulo'>...</h1>")             # cena do kit por baixo
     B.camada(v, r, de=0.3, x=960, y=540, largura=1100)             # o objeto por cima, no centro
 
-Receitas: heroi, explodido, comparacao. Custo e pegadinhas: referencias/modulos/blender.md.
+Receitas: heroi, explodido, comparacao. Custo e pegadinhas: doutrina/modulos/blender.md.
 Sem Blender instalado: SystemExit com o caminho esperado (defina MOTION_BLENDER=/caminho/do/blender)."""
 import hashlib
 import html

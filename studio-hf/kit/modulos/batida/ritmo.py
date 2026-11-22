@@ -1,6 +1,6 @@
 """Ritmo da trilha pra composição: batidas, tempos fortes, impactos e seções em SEGUNDOS DO VÍDEO.
 
-A análise (librosa) é do `motor/hf/batida.py` da skill motion-designer; aqui só se lê o mapa (com cache) e se
+A análise (librosa) é do `motor/batida.py` da skill motion-designer; aqui só se lê o mapa (com cache) e se
 converte pro tempo do vídeo, descontando o `trilha_inicio` (o kit corta a trilha a partir dele).
 
 No montar.py:
@@ -16,7 +16,7 @@ No montar.py:
     a, b, c = R.plano([4, 4, 8], de=R.forte(0))              # 3 cenas de 4, 4 e 8 batidas, a partir do 1º tempo forte
     v.cena("s1", *a, ...)
 
-Regra de sincronia (doutrina, `referencias/modulos/batida.md`): entrada de elemento, troca de cena e impacto caem no
+Regra de sincronia (doutrina, `doutrina/modulos/batida.md`): entrada de elemento, troca de cena e impacto caem no
 tempo forte ou na batida; NUNCA tudo na batida (o resto respira) e NUNCA contra a fala (com voz, a palavra manda:
 só encaixa na batida se ela estiver a até 3 quadros da palavra).
 """
@@ -33,13 +33,13 @@ RAIZ = STUDIO.parent
 
 
 def _script_analise():
-    """Onde mora o motor/hf/batida.py (skill motion-designer). MOTION_BATIDA_SCRIPT sobrescreve."""
-    cands = [os.environ.get("MOTION_BATIDA_SCRIPT", ""), RAIZ / "skill" / "motion-designer" / "motor" / "hf" / "batida.py",
-             Path.home() / ".claude" / "skills" / "motion-designer" / "motor" / "hf" / "batida.py"]
+    """Onde mora o motor/batida.py (skill motion-designer). MOTION_BATIDA_SCRIPT sobrescreve."""
+    cands = [os.environ.get("MOTION_BATIDA_SCRIPT", ""), RAIZ / "skill" / "edicao-video" / "motor" / "batida.py",
+             Path.home() / ".claude" / "skills" / "edicao-video" / "motor" / "batida.py"]
     for c in cands:
         if c and Path(c).exists():
             return Path(c)
-    raise SystemExit("batida: não achei motor/hf/batida.py (defina MOTION_BATIDA_SCRIPT)")
+    raise SystemExit("batida: não achei motor/batida.py (defina MOTION_BATIDA_SCRIPT)")
 
 
 def _acha_trilha(trilha):

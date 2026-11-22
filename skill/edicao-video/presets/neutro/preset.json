@@ -1,0 +1,10 @@
+{
+  "serve": "padrão de fábrica: claro, uma cor de destaque, sem tratamento de cor próprio",
+  "branding": "apple",
+  "legenda": {"max_palavras": 3},
+  "voz": {"alvo_lufs": -16, "teto_db": -1.5, "limpeza": "leve"},
+  "cor": {"look": null, "intensidade": 1.0, "vinheta": 0},
+  "som": {"trilha": "opcional", "trilha_volume": 0.14},
+  "motion": {"densidade": "motion só onde explica algo que a câmera e a tela não mostram", "telas_cheias_max": 2},
+  "saida": {"resolucao": "1080p", "fps": 30}
+}

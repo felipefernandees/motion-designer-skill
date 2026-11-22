@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Instala o kit de edição de vídeo (skills edicao-video + motion-designer e o motor HyperFrames).
+"""Instala o kit de edição de vídeo (skill edicao-video: edição + motion design, e o motor HyperFrames).
 Pode rodar de novo quando quiser (é idempotente).
-Uso: python3 instalar.py --pasta <segundo cérebro>   liga as 2 skills DENTRO dessa pasta, em .claude/skills/ (Claude Code)
+Uso: python3 instalar.py --pasta <segundo cérebro>   liga a skill DENTRO dessa pasta, em .claude/skills/ (Claude Code)
                                                      e .agents/skills/ (Codex e Antigravity). É o jeito recomendado.
-     python3 instalar.py              liga as 2 skills no seu usuário (~/.claude/skills/), pra valer em qualquer pasta
+     python3 instalar.py              liga a skill no seu usuário (~/.claude/skills/), pra valer em qualquer pasta
      python3 instalar.py --sem-link   instala sem ligar as skills
      python3 instalar.py --legado     instala também o motor antigo (Remotion, pasta studio/)
 No macOS e no Linux, ./instalar.sh faz a mesma coisa. No Windows: py instalar.py"""
@@ -16,8 +16,8 @@ import urllib.request
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
-STUDIO, LEGADO, SKILL = RAIZ / "studio-hf", RAIZ / "studio", RAIZ / "skill" / "motion-designer"
-sys.path.insert(0, str(SKILL / "motor" / "hf"))
+STUDIO, LEGADO, SKILL = RAIZ / "studio-hf", RAIZ / "studio", RAIZ / "skill" / "edicao-video"
+sys.path.insert(0, str(SKILL / "motor"))
 import comum  # noqa: E402
 
 WIN = os.name == "nt"
@@ -125,8 +125,8 @@ for mk, nome, dur in [(3005, "pop-leve", .18), (1109, "click-select", .35), (235
 (ui / "LICENCA.txt").write_text("Sons: Mixkit (https://mixkit.co/license/#sfxFree), uso comercial liberado, sem atribuição.\n", encoding="utf-8")
 ok(f"{len(list(ui.glob('*.mp3')))} sons em studio-hf/public/sfx/ui")
 
-print("6/7 · Ligar as skills (edicao-video + motion-designer)")
-for nome in ("edicao-video", "motion-designer"):  # memória pessoal começa do modelo (fica fora do Git)
+print("6/7 · Ligar a skill (edicao-video)")
+for nome in ("edicao-video",):  # memória pessoal começa do modelo (fica fora do Git)
     if not (SKILL.parent / nome / "MEMORY.md").exists() and (SKILL / "MEMORY.exemplo.md").exists():
         shutil.copy2(SKILL / "MEMORY.exemplo.md", SKILL.parent / nome / "MEMORY.md")
 
@@ -160,7 +160,7 @@ if "--pasta" in sys.argv:
 if "--sem-link" not in sys.argv:
     destinos = [pasta / ".claude" / "skills", pasta / ".agents" / "skills"] if pasta else [Path.home() / ".claude" / "skills"]
     for d in destinos:
-        for nome in ("edicao-video", "motion-designer"):  # um repo, duas skills, um motor
+        for nome in ("edicao-video",):  # um repo, uma skill (edição + motion), um motor
             liga(SKILL.parent / nome, d / nome)
 
 print("7/7 · Demo (bruto de teste com voz sintetizada + edição de exemplo) e checagem")
@@ -169,13 +169,13 @@ for ident, extra, modelo in (("exemplo", [], "modelo-editado"), ("exemplo-h", ["
     if (STUDIO / "public" / "edicoes" / f"{ident}.json").exists() and (STUDIO / "public" / "brutos" / f"{ident}.mp4").exists():
         ok(f"demo já existe ({modelo})")
         continue
-    r = subprocess.run([py, str(SKILL / "motor" / "hf" / "demo.py")] + extra, capture_output=True, text=True)
+    r = subprocess.run([py, str(SKILL / "motor" / "demo.py")] + extra, capture_output=True, text=True)
     if r.returncode == 0:
         ok(f"demo gerada ({modelo}: bruto com 1 take errado, já cortado)")
     else:
         sys.exit("demo.py falhou:\n" + r.stdout[-1500:] + r.stderr[-1500:])
 for modelo in ("modelo-editado", "modelo-editado-horizontal", "modelo-overlay", "modelo-horizontal"):
-    r = subprocess.run([py, str(SKILL / "motor" / "hf" / "montar.py"), modelo], capture_output=True, text=True)
+    r = subprocess.run([py, str(SKILL / "motor" / "montar.py"), modelo], capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit(f"{modelo} não montou:\n" + r.stdout[-1500:] + r.stderr[-1500:])
 for modelo in ("modelo-editado", "modelo-editado-horizontal"):
@@ -190,7 +190,7 @@ for modelo in ("modelo-editado", "modelo-editado-horizontal"):
 ok("os 4 modelos montam e os 2 editados (vertical e horizontal) passam no lint do HyperFrames")
 
 m = "python3" if not WIN else "py"
-hf = SKILL / "motor" / "hf"
+hf = SKILL / "motor"
 onde = f"{pasta / '.claude' / 'skills'} e {pasta / '.agents' / 'skills'}" if pasta and "--sem-link" not in sys.argv else ("~/.claude/skills" if "--sem-link" not in sys.argv else "nenhum lugar (--sem-link)")
 print(f"""
 TUDO OK. Skills edicao-video e motion-designer ligadas em {onde}.

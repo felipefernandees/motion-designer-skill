@@ -11,7 +11,7 @@ Uso no montar.py de um vídeo:
     v.cena("f3", 12, 19, F.chuva(v, objeto="moeda", quantidade=90))
     v.cena("f4", 19, 27, F.galton(v, bolinhas=260))
 
-Toda peça aceita as opções comuns (ver `_comuns`). Receita, pegadinhas e custo: referencias/modulos/fisica.md.
+Toda peça aceita as opções comuns (ver `_comuns`). Receita, pegadinhas e custo: doutrina/modulos/fisica.md.
 """
 import json
 import os

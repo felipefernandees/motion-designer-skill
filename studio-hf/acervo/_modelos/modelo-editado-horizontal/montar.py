@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MODELO de vídeo HORIZONTAL editado inteiro (YouTube, aula, publi 16:9): câmera no quadro todo, motion só onde explica.
-Roda com a demo horizontal (motor/hf/demo.py --horizontal gera public/edicoes/exemplo-h.json + public/brutos/exemplo-h.mp4).
-Pra um vídeo seu: motor/hf/novo.py modelo-editado-horizontal <topico>/<slug>, troque edicao= pelo id do preparar.py
+Roda com a demo horizontal (motor/demo.py --horizontal gera public/edicoes/exemplo-h.json + public/brutos/exemplo-h.mp4).
+Pra um vídeo seu: motor/novo.py modelo-editado-horizontal <topico>/<slug>, troque edicao= pelo id do preparar.py
 (ele já marca a edição como horizontal quando o bruto é deitado) e monte as cenas da pauta.
 Os três jeitos do vídeo longo, nesta ordem de frequência:
   1. câmera cheia (sem nada: é o padrão; fala solta, transição e comentário ficam só na câmera)

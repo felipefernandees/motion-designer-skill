@@ -3,7 +3,7 @@
 pra jogar por cima do vídeo no Premiere, After Effects ou CapCut (alinhado no início do clipe).
 O painel ocupa a faixa de cima (810px) ou a tela inteira e troca com mola. Sem câmera, sem legenda, sem som
 (o criador mixa no editor dele). Num vídeo real: duracao = duração EXATA do vídeo gravado e os tempos vêm de
-motor/hf/transcrever.py (palavras="<arquivo>.palavras.json" e v.W("palavra")). Rodar: python3 montar.py"""
+motor/transcrever.py (palavras="<arquivo>.palavras.json" e v.W("palavra")). Rodar: python3 montar.py"""
 import sys, pathlib
 sys.path.insert(0, str(next(p for p in pathlib.Path(__file__).resolve().parents if (p / "kit" / "video.py").exists())))
 from kit import Video, P

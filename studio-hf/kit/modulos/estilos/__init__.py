@@ -12,7 +12,7 @@ Uso no montar.py de um vídeo:
     E = usar(v, "isometrico")                 # injeta base + estilo (CSS, JS, fontes) e devolve as peças do estilo
     v.cena("c1", 0, 6, E.palco("iso1") + ui.pilula("p1", [(1.0, "construindo"), (2.4, "no ar")]))
 
-Estilos (receita de cada um em skill/motion-designer/referencias/modulos/estilos.md):
+Estilos (receita de cada um em skill/edicao-video/doutrina/modulos/estilos.md):
     isometrico, papel, nanquim, terminal, azulejo, vidro, pontos, suico, blueprint, synthwave
 Cada pasta tem estilo.css (fundo, textura, materiais, escopo .e-<nome>), estilo.js (motor do estilo, global)
 e pecas.py (HTML das peças). A paleta deriva do branding (--dest, --bg, --fg); nada fixo de criador.

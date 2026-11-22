@@ -8,4 +8,4 @@ Para o `import kit` funcionar de qualquer pasta de vídeo, o montar.py começa c
     sys.path.insert(0, str(next(p for p in pathlib.Path(__file__).resolve().parents if (p / "kit" / "video.py").exists())))
 """
 from . import pecas as P  # noqa: F401
-from .video import Video, acha, carrega_branding, ALTURA_LEGENDA, TOPO, DESLOC_CAMERA, VOLUME_TRILHA  # noqa: F401
+from .video import Video, acha, carrega_branding, carrega_preset, pasta_presets, ALTURA_LEGENDA, TOPO, DESLOC_CAMERA, VOLUME_TRILHA  # noqa: F401

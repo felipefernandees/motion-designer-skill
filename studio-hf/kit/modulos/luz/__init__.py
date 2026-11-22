@@ -9,7 +9,7 @@
    No anima.js ficam disponíveis: luzPassa(t, alvo, {...}) e luzProfundidade({...}).foco(t, plano, dur).
 
 2) Cena 3D (Three.js, módulo tres): no cena3d.js, `import { pos } from "luz3d"` (bloom, profundidade de campo,
-   grão, vinheta, aberração cromática e cor de lente via postprocessing). Ver referencias/modulos/luz.md.
+   grão, vinheta, aberração cromática e cor de lente via postprocessing). Ver doutrina/modulos/luz.md.
 
 Como funciona (DOM): brilho e halation são um FILTRO SVG no container do motion (#panel e .full), com limiar por
 luminância; grão, vinheta e poço de luz são uma camada por cima (overlay/screen). Onde entra (anti-ia A7, a câmera

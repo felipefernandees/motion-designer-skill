@@ -2,7 +2,7 @@
 
 Receita fechada em vez de inventar a estrutura a cada pedido (ideia do video-shotcraft, Apache-2.0: cartas de plano,
 arco de energia de promo e regras de ritmo; reescrito e adaptado ao kit, ver NOTICE). Esta lista é a FONTE: o
-catálogo em `referencias/modulos/receitas.md` sai daqui (`python3 catalogo.py --md`).
+catálogo em `doutrina/modulos/receitas.md` sai daqui (`python3 catalogo.py --md`).
 
 Uso no montar.py:
     from kit.modulos.receitas.catalogo import RECEITAS, plano

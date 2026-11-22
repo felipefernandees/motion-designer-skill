@@ -3,7 +3,7 @@
 // B = { bpm, T, batidas[], fortes[], drops[], impactos[], secoes[{de, ate, tipo, nivel, energia}], energia[], golpe[] }
 // Tudo é determinístico: só lê B e escreve na timeline pausada `tl` (nada de relógio próprio).
 //
-// Regra (referencias/modulos/batida.md): entrada, troca de cena e impacto no tempo forte; nunca tudo na batida;
+// Regra (doutrina/modulos/batida.md): entrada, troca de cena e impacto no tempo forte; nunca tudo na batida;
 // nunca contra a fala. Impacto de quadro inteiro (flash, tremida, zoom seco) só em B.impactos (até 3 por vídeo).
 
 const _perto = (g, t) => g.reduce((m, x) => (Math.abs(x - t) < Math.abs(m - t) ? x : m), g[0]);

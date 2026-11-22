@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """MODELO do formato MASCOTE: reels 100% animado, sem câmera, narrado pela voz do criador (padrão aprovado).
-Roda com a demo (edição "exemplo", 15s). Pra um vídeo seu: motor/hf/novo.py modelo-mascote <topico>/<slug>,
+Roda com a demo (edição "exemplo", 15s). Pra um vídeo seu: motor/novo.py modelo-mascote <topico>/<slug>,
 troque edicao= pelo id do preparar.py, o rótulo, a trilha e escreva as telas a partir da pauta.
-Regras do formato: edicao-video/referencias/formato-mascote.md. Rodar: python3 montar.py"""
+Regras do formato: edicao-video/modos/mascote.md. Rodar: python3 montar.py"""
 import sys, pathlib
 sys.path.insert(0, str(next(p for p in pathlib.Path(__file__).resolve().parents if (p / "kit" / "video.py").exists())))
 from kit import Video
 from kit.mascote import Mascote, card, cc, janela, prompt, linha, pasta, pilula, barra, comentario
 
-MASCOTE = "meu-mascote"  # pasta em public/pessoal/mascotes/ (o perfil.md do criador diz qual; gere com motor/hf/mascote_sprites.py)
+MASCOTE = "meu-mascote"  # pasta em public/pessoal/mascotes/ (o perfil.md do criador diz qual; gere com motor/mascote_sprites.py)
 BRANDING = "mascote" if (pathlib.Path(__file__).resolve().parents[3] / "kit" / "brandings" / "pessoais" / "mascote.json").exists() else "apple"  # o branding do formato é pessoal
 v = Video(__file__, formato="editado", edicao="exemplo", branding=BRANDING, legenda=False, brilho=False)
 # trilha="<slug>" → trilha de fundo baixa (public/trilhas/); todo vídeo do formato leva uma

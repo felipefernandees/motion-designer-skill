@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MODELO de reels EDITADO inteiro (câmera embaixo, motion no topo, 1 tela cheia, legenda, som de interface).
-Roda com a demo (motor/hf/demo.py gera public/edicoes/exemplo.json + public/brutos/exemplo.mp4).
-Pra um vídeo seu: motor/hf/novo.py modelo-editado <topico>/<slug>, troque edicao= pelo id do preparar.py e monte as cenas.
+Roda com a demo (motor/demo.py gera public/edicoes/exemplo.json + public/brutos/exemplo.mp4).
+Pra um vídeo seu: motor/novo.py modelo-editado <topico>/<slug>, troque edicao= pelo id do preparar.py e monte as cenas.
 Mostra as peças: logo + Clawd (só no gancho), janela, cursor com clique, check, frase palavra por palavra,
 celular no palco, zoom na ação. Rodar: python3 montar.py"""
 import sys, pathlib

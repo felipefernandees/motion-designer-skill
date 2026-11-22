@@ -1,6 +1,6 @@
 # Kit de edição de vídeo com IA · edicao-video + motion-designer
 
-> **Duas skills, um motor.** `edicao-video` edita o vídeo gravado (takes, cortes, sincronia, onde entra cada motion, legenda, trilha) e detecta sozinha o formato pelo bruto: em pé vira **reels**, deitado vira **vídeo longo de YouTube / aula / publi 16:9**. `motion-designer` cria o motion (cenas, peças, 16:9, overlay, vinheta). A de edição encomenda as cenas à de motion pela pauta (`skill/motion-designer/referencias/contrato.md`). Você fala normal; a IA escolhe a skill certa.
+> **Duas skills, um motor.** `edicao-video` edita o vídeo gravado (takes, cortes, sincronia, onde entra cada motion, legenda, trilha) e detecta sozinha o formato pelo bruto: em pé vira **reels**, deitado vira **vídeo longo de YouTube / aula / publi 16:9**. `motion-designer` cria o motion (cenas, peças, 16:9, overlay, vinheta). A de edição encomenda as cenas à de motion pela pauta (`skill/edicao-video/doutrina/contrato.md`). Você fala normal; a IA escolhe a skill certa.
 
 Funciona no **Claude Code**, no **Codex** e no **Antigravity** (as skills ficam em `.claude/skills/` e `.agents/skills/` da sua pasta).
 
@@ -40,14 +40,14 @@ Clone o repositório FORA da pasta do segundo cérebro (o instalador recusa se n
 
 ### Testar sem gravar nada
 ```bash
-python3 ~/motion-designer-skill/skill/motion-designer/motor/hf/previa.py modelo-editado              # reels, no navegador
-python3 ~/motion-designer-skill/skill/motion-designer/motor/hf/previa.py modelo-editado-horizontal   # 16:9
-python3 ~/motion-designer-skill/skill/motion-designer/motor/hf/render.py modelo-editado ~/motion-designer-skill/studio-hf/out/demo
+python3 ~/motion-designer-skill/skill/edicao-video/motor/previa.py modelo-editado              # reels, no navegador
+python3 ~/motion-designer-skill/skill/edicao-video/motor/previa.py modelo-editado-horizontal   # 16:9
+python3 ~/motion-designer-skill/skill/edicao-video/motor/render.py modelo-editado ~/motion-designer-skill/studio-hf/out/demo
 ```
 Você deve ver o take errado cortado, a legenda, os checks caindo na palavra e uma tela cheia.
 
 ### Primeiro uso de verdade
-Abra uma **sessão nova** da sua IA na pasta e diga **"configura a skill de vídeo comigo"**: um questionário curto (`skill/motion-designer/referencias/onboarding.md`) grava o seu `perfil.md` (onde ficam roteiros e brutos, branding, cor, legenda, trilha, regras de texto). Ele é pessoal e nunca vai pro Git. Depois:
+Abra uma **sessão nova** da sua IA na pasta e diga **"configura a skill de vídeo comigo"**: um questionário curto (`skill/edicao-video/modos/perfil.md`) grava o seu `perfil.md` (onde ficam roteiros e brutos, branding, cor, legenda, trilha, regras de texto). Ele é pessoal e nunca vai pro Git. Depois:
 > edita esse vídeo: /caminho/do/bruto.mp4 · roteiro: <cola aqui ou diga onde está> · referência: <link, se tiver>
 
 ---
@@ -58,7 +58,7 @@ Abra uma **sessão nova** da sua IA na pasta e diga **"configura a skill de víd
 |---|---|---|
 | Roteiro | lê o texto exato de cada fala (do seu gerenciador de conteúdo, arquivo ou conversa) | aponta onde está |
 | Referência ou briefing | analisa a referência quadro a quadro (a *gramática*: o que entra, curva, câmera) ou faz 3 perguntas de briefing | manda o link ou responde |
-| Takes | `motor/hf/takes.py` mapeia cada trecho falado com texto; escolhe o **último take** de cada fala | confere se precisar |
+| Takes | `motor/takes.py` mapeia cada trecho falado com texto; escolhe o **último take** de cada fala | confere se precisar |
 | Buracos | `qa/buracos.py` acha silêncio que sobrou dentro dos cortes | nada |
 | Pauta de motion | tabela tempo · fala · modo (topo/cheio no reels; cam/sobre/cheio no 16:9) · ação herói · peça | **aprova ou ajusta** |
 | Construção | reaproveita peças prontas; sincroniza cada ação NA palavra | nada |
@@ -74,7 +74,7 @@ Abra uma **sessão nova** da sua IA na pasta e diga **"configura a skill de víd
 ---
 
 ## As regras de design (por que o resultado parece caro)
-Resumo da `skill/motion-designer/referencias/doutrina-movimento.md`, leitura obrigatória da skill:
+Resumo da `skill/edicao-video/doutrina/movimento.md`, leitura obrigatória da skill:
 - **Real, não símbolo:** a cena mostra a interface de verdade (app, post, comentário, repositório) com dados reais. Blocos coloridos representando a ideia deixam tudo genérico.
 - **Uma ação herói por cena**, com o elemento grande. **Uma cor de destaque só** (a da marca do assunto).
 - **Vidro só na camada de controle** (barra, notificação, etiqueta de cursor). O conteúdo é sólido, com sombra macia.
@@ -87,19 +87,19 @@ Resumo da `skill/motion-designer/referencias/doutrina-movimento.md`, leitura obr
 - **Som só de interface** (clique, pop, digitação), baixo. Nada de laser ou whoosh, que brigam com a trilha.
 - **Fontes livres:** Geist no texto, Inter Tight nos números (a SF Pro não pode sair de app da Apple).
 
-Mais detalhe: `referencias/apple-hig-para-motion.md` (Human Interface Guidelines destiladas pra motion).
+Mais detalhe: `doutrina/apple-hig.md` (Human Interface Guidelines destiladas pra motion).
 
 ---
 
 ## Mapa do repositório
 ```
 skill/edicao-video/         a skill de EDIÇÃO (takes, cortes, pauta, legenda, trilha); usa o motor da motion-designer
-  SKILL.md · referencias/ doutrina-edicao (comum) · vertical (reels) · horizontal (vídeo longo) · formato-mascote · portoes-edicao
-skill/motion-designer/      a skill de MOTION e dona do motor
+  SKILL.md · doutrina/ doutrina-edicao (comum) · vertical (reels) · horizontal (vídeo longo) · formato-mascote · portoes-edicao
+skill/edicao-video/      a skill de MOTION e dona do motor
   SKILL.md                  gatilhos, fluxo, regras
   CLAUDE.md                 arquitetura, peças, pegadinhas
-  referencias/              doutrina, Apple HIG, formatos, brandings, som, logos, onboarding
-  motor/hf/                 takes.py · preparar.py · transcrever.py · novo.py · montar.py · folha.py · previa.py · render.py · trilha.py · demo.py · qa/
+  doutrina/              doutrina, Apple HIG, formatos, brandings, som, logos, onboarding
+  motor/                 takes.py · preparar.py · transcrever.py · novo.py · montar.py · folha.py · previa.py · render.py · trilha.py · demo.py · qa/
   motor/*.sh                scripts do motor legado (Remotion)
   perfil.exemplo.md         modelo do seu perfil (o seu, perfil.md, é pessoal)
   MEMORY.exemplo.md         modelo da sua memória (a sua, MEMORY.md, é pessoal)
@@ -127,5 +127,5 @@ Diga pra sua IA **"manda essa melhoria pro <nome>"** e ele abre um PR com o que 
 - Sons: [Mixkit](https://mixkit.co/license/#sfxFree) (uso comercial liberado). Baixados na sua máquina pelo `instalar.sh`, não redistribuídos aqui.
 - Fontes: Geist, Geist Mono e Inter Tight (OFL), via [Fontsource](https://fontsource.org).
 - Clawd é mascote da Anthropic (Claude Code); uso editorial, sem sugerir parceria.
-- Portão de quadro parado (`skill/motion-designer/motor/hf/qa/`): adaptado do [motionmaxxing](https://github.com/tejashmakwana/motionmaxxing), de Tejas Makwana (FinalMotion), Apache-2.0; `LICENSE` e `NOTICE` na pasta.
+- Portão de quadro parado (`skill/edicao-video/motor/qa/`): adaptado do [motionmaxxing](https://github.com/tejashmakwana/motionmaxxing), de Tejas Makwana (FinalMotion), Apache-2.0; `LICENSE` e `NOTICE` na pasta.
 - Transcrição: [whisper.cpp](https://github.com/ggerganov/whisper.cpp) (MIT).

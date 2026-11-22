@@ -7,7 +7,7 @@ Legenda: **OK** = já roda em qualquer sistema, pelo código · **AJUSTE** = rod
 ## 1. O que o motor novo já resolveu
 | Item | Antes (Remotion) | Agora (HyperFrames) | Estado |
 |---|---|---|---|
-| Scripts do motor | `.sh` (bash, `awk`, `mktemp`, `printf`) | Python em `skill/motion-designer/motor/hf/` (`takes`, `preparar`, `transcrever`, `novo`, `montar`, `folha`, `previa`, `render`, `trilha`, `demo`) | OK |
+| Scripts do motor | `.sh` (bash, `awk`, `mktemp`, `printf`) | Python em `skill/edicao-video/motor/` (`takes`, `preparar`, `transcrever`, `novo`, `montar`, `folha`, `previa`, `render`, `trilha`, `demo`) | OK |
 | Instalador | `instalar.sh` (bash, `curl`, `cp -n`, `ln -s`) | `instalar.py` (downloads com `urllib`, cópia com `shutil`, link com `os.symlink` e, se o Windows negar, junção `mklink /J`); o `.sh` só chama o `.py` | OK no código, FALTA testar |
 | Caminhos | `$HOME`, `/tmp`, `~/.cache` em shell | `pathlib`, `tempfile`, `Path.home()` | OK |
 | Achar o motor | `MOTION_STUDIO` + caminho relativo em shell | `MOTION_STUDIO_HF` ou a pasta `studio-hf/` ao lado da skill | OK |
@@ -21,13 +21,13 @@ Legenda: **OK** = já roda em qualquer sistema, pelo código · **AJUSTE** = rod
 | Item | Onde | Por que prende | O que fazer pro Windows |
 |---|---|---|---|
 | `brew install ...` | README, mensagens do instalador | Homebrew só existe no macOS e Linux | Documentar `winget install OpenJS.NodeJS.LTS Gyan.FFmpeg Python.Python.3.12 Git.Git` (ou Chocolatey). O `instalar.py` já troca a dica pra `winget` quando roda no Windows |
-| **whisper-cli** (whisper.cpp) | `motor/hf/comum.py > whisper()`, usado por `takes.py`, `preparar.py`, `transcrever.py` | No macOS vem do Homebrew. No Windows não há instalador oficial: baixa-se o `.zip` do release do whisper.cpp | AJUSTE: variável `WHISPER_BIN` apontando pro `whisper-cli.exe` (já suportada). Alternativa a avaliar: `hyperframes transcribe` (a própria CLI do HyperFrames transcreve por palavra, com whisper ou Parakeet, e baixa o modelo sozinha), que tiraria essa dependência. FALTA testar a qualidade em português e adaptar a saída pro formato do `preparar.py` |
+| **whisper-cli** (whisper.cpp) | `motor/comum.py > whisper()`, usado por `takes.py`, `preparar.py`, `transcrever.py` | No macOS vem do Homebrew. No Windows não há instalador oficial: baixa-se o `.zip` do release do whisper.cpp | AJUSTE: variável `WHISPER_BIN` apontando pro `whisper-cli.exe` (já suportada). Alternativa a avaliar: `hyperframes transcribe` (a própria CLI do HyperFrames transcreve por palavra, com whisper ou Parakeet, e baixa o modelo sozinha), que tiraria essa dependência. FALTA testar a qualidade em português e adaptar a saída pro formato do `preparar.py` |
 | Modelo do whisper | `~/.cache/whisper-cpp/ggml-base.bin` | Caminho no estilo Unix, mas montado com `Path.home()`: funciona no Windows (`C:\Users\<nome>\.cache\...`) | OK. `WHISPER_MODELO` sobrescreve |
-| Voz da demo (`say`) | `motor/hf/demo.py` | `say` é do macOS | Já tem caminho pro Windows (PowerShell + `System.Speech`) e Linux (`espeak-ng`). FALTA testar; no Windows a voz em português depende do pacote de idioma instalado |
+| Voz da demo (`say`) | `motor/demo.py` | `say` é do macOS | Já tem caminho pro Windows (PowerShell + `System.Speech`) e Linux (`espeak-ng`). FALTA testar; no Windows a voz em português depende do pacote de idioma instalado |
 | nvm | `source ~/.nvm/nvm.sh; nvm use 22` nas instruções | nvm é de macOS/Linux | No Windows, instalar o Node 22 direto (ou nvm-windows). Os scripts não chamam o nvm: só procuram as pastas dele |
 | Scripts `.sh` do motor legado | `motor/*.sh`, `studio/instalar-remotion.sh` | bash | Não portar: o legado (Remotion) fica só pra reabrir motion antigo, no Mac. No Windows funcionariam via Git Bash ou WSL, sem garantia |
 | `motor/mixar-trilha.sh` | motor legado | bash + `awk` | Não é mais necessário no motor novo (a trilha já sai mixada no render). Se o time pedir pra pôr trilha em vídeo pronto, portar pra Python (15 linhas de ffmpeg) |
-| Caminhos absolutos pessoais | `perfil.md`, `HANDOFF.md`, `MEMORY.md` (fora do Git) citam pastas do computador do criador (vault, cartão de memória, projetos) | São do Felipe | Não vão pro kit. Cada editor gera o próprio `perfil.md` pelo questionário (`referencias/onboarding.md`) |
+| Caminhos absolutos pessoais | `perfil.md`, `HANDOFF.md`, `MEMORY.md` (fora do Git) citam pastas do computador do criador (vault, cartão de memória, projetos) | São do Felipe | Não vão pro kit. Cada editor gera o próprio `perfil.md` pelo questionário (`modos/perfil.md`) |
 | Cartão SD da DJI (`/Volumes/...`, `rsync --partial`) | `perfil.md` | macOS | No Windows o cartão vira uma letra (`E:\DCIM\...`) e a cópia é pelo Explorer ou `robocopy /Z`. Só documentação |
 | `yt-dlp --cookies-from-browser brave` | `perfil.md`, `retroalimentacao.md` | Navegador do Felipe | Trocar pelo navegador do editor (`chrome`, `edge`). Só documentação |
 | Links das skills (`<pasta>/.claude/skills/` e `<pasta>/.agents/skills/`, ou `~/.claude/skills/`) | `instalar.py --pasta` | Symlink de pasta no Windows exige modo desenvolvedor | O `instalar.py` cai pra junção (`mklink /J`), que não exige. [CONFIRMAR] testar no Windows, e se o Codex e o Antigravity seguem junção |
@@ -57,7 +57,7 @@ Pontos de atenção:
 3. **Trocar `python3` por `py` nas instruções** quando for Windows (o instalador já imprime o comando certo no final).
 4. **Pasta sem espaço nem acento no caminho** como recomendação do kit (ffmpeg e o HyperFrames aguentam, mas o concat do ffmpeg e algumas ferramentas tropeçam em caminho com apóstrofo).
 5. **Fonte de emoji empacotada** se as telas recriadas usarem emoji.
-6. **Um teste de fumaça único** (`python motor/hf/render.py modelo-overlay <saida>`) que o editor roda depois de instalar e que confere sozinho o canal alfa (o `render.py` já recusa entregar `.mov` sem alfa).
+6. **Um teste de fumaça único** (`python motor/render.py modelo-overlay <saida>`) que o editor roda depois de instalar e que confere sozinho o canal alfa (o `render.py` já recusa entregar `.mov` sem alfa).
 
 ## 5. O que NÃO depende de sistema
 A doutrina, o checklist "cara de premium", o kit (`studio-hf/kit/`: HTML, CSS, JavaScript e Python puro), os modelos, os brandings em JSON, o formato do `edit.json` e o render do HyperFrames (Chrome próprio + ffmpeg).

@@ -57,3 +57,6 @@ skill/*/PLANO-*.md
 # testes de módulo (renders, assets copiados, caches do Blender) e o canvas do Maestri
 studio-hf/acervo/_testes/
 .maestri/
+
+# ---------- skill única (v4): presets de estilo pessoais, estado e LUTs gerados ----------
+skill/*/presets/pessoais/

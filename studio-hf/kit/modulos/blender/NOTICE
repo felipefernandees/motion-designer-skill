@@ -12,4 +12,4 @@ Dependências externas (não vêm no repositório, cada criador instala):
 Inspiração (sem código copiado): MCP for Blender / blender-mcp (MIT, Copyright © 2025 Siddharth Ahuja,
 https://github.com/ahujasid/mcp-for-blender). O MCP conversa com um Blender aberto, ao vivo; este módulo faz o
 contrário de propósito: Blender sem interface, roteirizado e reprodutível, pra caber no render quadro a quadro. O uso do
-MCP como opção está documentado em referencias/modulos/blender.md.
+MCP como opção está documentado em doutrina/modulos/blender.md.

@@ -75,6 +75,37 @@ def carrega_branding(nome):
     return b
 
 
+def pasta_presets():
+    """Onde moram os presets de estilo: EDICAO_PRESETS ou skill/edicao-video/presets do repositório."""
+    return Path(os.environ.get("EDICAO_PRESETS", KIT.parents[1] / "skill" / "edicao-video" / "presets"))
+
+
+def carrega_preset(nome):
+    """Preset de estilo = TODO o gosto de um tipo de vídeo num lugar só (visual, legenda, voz, cor, som, densidade de motion,
+    componentes próprios). Procura presets/<nome>/preset.json (público) e presets/pessoais/<nome>/preset.json (fora do Git).
+    Contrato do arquivo: skill/edicao-video/presets/LEIA.md."""
+    base = pasta_presets()
+    for d in (base / nome, base / "pessoais" / nome):
+        if (d / "preset.json").exists():
+            p = json.loads((d / "preset.json").read_text(encoding="utf-8"))
+            p["nome"], p["pasta"] = nome, str(d)
+            return p
+    tem = sorted(x.parent.name for x in base.glob("**/preset.json"))
+    raise SystemExit(f"preset não encontrado: {nome} (existem: {', '.join(tem) or 'nenhum'}; contrato em {base / 'LEIA.md'})")
+
+
+def _modulo_do_preset(pasta):
+    """Carrega presets/<nome>/componentes.py (peças próprias do preset) como módulo; None se o preset não tiver."""
+    arq = Path(pasta) / "componentes.py"
+    if not arq.exists():
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"preset_{Path(pasta).name.replace('-', '_')}", arq)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _liga(orig, dest):
     """Põe `orig` em `dest` sem duplicar disco quando dá (hardlink); senão copia. Funciona em Windows."""
     orig, dest = Path(orig), Path(dest)
@@ -99,15 +130,15 @@ def _claro(cor):
 
 
 class Video:
-    def __init__(self, arquivo, formato="editado", edicao=None, branding="apple", destaque=None, destaque_escuro=None,
-                 modos=None, manter=(), sem_legenda=(), max_palavras=3, legenda=None, som=None,
-                 trilha=None, trilha_inicio=0, trilha_volume=VOLUME_TRILHA, duracao=None, palavras=None,
-                 brilho=None, bruto=None, orientacao=None):
-        """arquivo = __file__ do montar.py. edicao = id gerado por motor/hf/preparar.py (public/edicoes/<id>.json).
+    def __init__(self, arquivo, formato="editado", edicao=None, branding=None, destaque=None, destaque_escuro=None,
+                 modos=None, manter=(), sem_legenda=(), max_palavras=None, legenda=None, som=None,
+                 trilha=None, trilha_inicio=0, trilha_volume=None, duracao=None, palavras=None,
+                 brilho=None, bruto=None, orientacao=None, preset=None):
+        """arquivo = __file__ do montar.py. edicao = id gerado por motor/preparar.py (public/edicoes/<id>.json).
         modos = altura da legenda por fala ("div" abaixo da divisa, "peito", "cheio" embaixo na tela cheia).
         manter = palavras que ficam em MAIÚSCULA na legenda (CTA, siglas). sem_legenda = índices de falas sem legenda
         (texto que já está na tela não ganha legenda repetida). overlay/horizontal: passe duracao (s) e, se quiser
-        sincronizar pela fala, palavras = caminho do JSON de motor/hf/transcrever.py.
+        sincronizar pela fala, palavras = caminho do JSON de motor/transcrever.py.
         orientacao = "vertical" | "horizontal" força o editado; sem ela, vale a do preparar.py (que olha o bruto)."""
         if formato not in FORMATOS:
             raise SystemExit(f"formato desconhecido: {formato} (use editado, overlay ou horizontal)")
@@ -115,7 +146,20 @@ class Video:
         self.formato = formato
         self.larg, self.alt = FORMATOS[formato]
         self.fps = 30
-        self.b = carrega_branding(branding)
+        # preset de estilo: dá o padrão de tudo que o vídeo não disser na mão (argumento explícito sempre vence o preset)
+        self.preset = carrega_preset(preset) if preset else None
+        pv = self.preset or {}
+        self.b = carrega_branding(branding or pv.get("branding") or "apple")
+        if pv.get("visual"):
+            self.b = _funde(self.b, pv["visual"])
+        pl = pv.get("legenda", {})
+        if legenda is None and "ligada" in pl:
+            legenda = pl["ligada"]
+        max_palavras = max_palavras or pl.get("max_palavras", 3)
+        if trilha_volume is None:
+            trilha_volume = pv.get("som", {}).get("trilha_volume", VOLUME_TRILHA)
+        destaque = destaque or pv.get("destaque")
+        self.C = _modulo_do_preset(pv["pasta"]) if self.preset else None  # peças próprias do preset: v.C.<peca>(...)
         if destaque:
             self.b["cor"]["destaque"] = destaque
             self.b["cor"]["destaqueEscuro"] = destaque_escuro or destaque
@@ -131,7 +175,7 @@ class Video:
         if edicao:
             arq = acha(f"edicoes/{edicao}.json")
             if not arq:
-                raise SystemExit(f"edição não encontrada: public/edicoes/{edicao}.json (rode motor/hf/preparar.py {edicao} <bruto> <cortes.json>)")
+                raise SystemExit(f"edição não encontrada: public/edicoes/{edicao}.json (rode motor/preparar.py {edicao} <bruto> <cortes.json>)")
             e = json.loads(arq.read_text(encoding="utf-8"))
             self.segs, self.words = e["segs"], e["words"]
             if formato == "editado":
@@ -157,6 +201,13 @@ class Video:
         self.T, self._cenas, self._cheias, self._soltos, self._sons, self._audios, self._zooms, self._trocas = {}, [], [], [], [], [], [], []
         self._faixas_cheias = []  # (de, ate) das telas cheias: no horizontal a legenda escurece em cima delas
         self._css_extra, self._js_extra = [], []  # camada de um FORMATO (ex.: kit/mascote.py), entra entre o kit e o projeto
+        if self.preset:  # estilo.css e componentes.js do preset entram sozinhos, entre o kit e o projeto
+            for nome_arq, lista in (("estilo.css", self._css_extra), ("componentes.js", self._js_extra)):
+                arq = Path(self.preset["pasta"]) / nome_arq
+                if arq.exists():
+                    lista.append(arq.read_text(encoding="utf-8"))
+            if self.C and hasattr(self.C, "ao_abrir"):
+                self.C.ao_abrir(self)
 
     # ---------- tempo ----------
     def W(self, palavra, fala=None, n=1):
@@ -172,7 +223,7 @@ class Video:
 
     def batidas(self, trilha=None, js=True):
         """Ritmo da trilha no tempo do vídeo (módulo batida): R.b(n), R.forte(n), R.perto(t), R.plano([...]), R.impactos().
-        Põe const B + batida()/forte()/naBatida()/pulsoNaBatida() no anima.js. Doc: referencias/modulos/batida.md."""
+        Põe const B + batida()/forte()/naBatida()/pulsoNaBatida() no anima.js. Doc: doutrina/modulos/batida.md."""
         from .modulos.batida.ritmo import Ritmo
         return Ritmo.do_video(self, trilha=trilha, js=js)
 
@@ -273,17 +324,21 @@ class Video:
             if not base.exists():
                 print(f"  ! fonte '{fam}' não instalada (cd studio-hf && npm install @fontsource/{slug}); caiu na fonte do sistema", file=sys.stderr)
                 continue
-            for peso in PESOS.get(fam, (400, 500, 600, 700)):
-                arq = base / f"{slug}-latin-{peso}-normal.woff2"
+            do_preset = ((self.preset or {}).get("fontes") or {}).get(fam, {})  # {"pesos": [...], "italico": [...]}
+            pedidos = [(peso, "normal") for peso in do_preset.get("pesos", PESOS.get(fam, (400, 500, 600, 700)))] + [(peso, "italic") for peso in do_preset.get("italico", ())]
+            for peso, estilo in pedidos:
+                arq = base / f"{slug}-latin-{peso}-{estilo}.woff2"
                 if arq.exists():
                     _liga(arq, assets / "fontes" / arq.name)
-                    faces.append(f'@font-face {{ font-family:"{fam}"; font-weight:{peso}; src:url(assets/fontes/{arq.name}) format("woff2"); }}')
+                    faces.append(f'@font-face {{ font-family:"{fam}"; font-weight:{peso}; font-style:{estilo}; src:url(assets/fontes/{arq.name}) format("woff2"); }}')
+                else:
+                    print(f"  ! fonte '{fam}' {peso} {estilo} não existe em @fontsource/{slug}", file=sys.stderr)
         return "\n".join(faces)
 
     def _trilha(self, assets):
         orig = acha(f"trilhas/{self.trilha}.mp3")
         if not orig:
-            raise SystemExit(f"trilha não encontrada: public/trilhas/{self.trilha}.mp3 (entre com motor/hf/trilha.py)")
+            raise SystemExit(f"trilha não encontrada: public/trilhas/{self.trilha}.mp3 (entre com motor/trilha.py)")
         dest, chave = assets / "trilha.mp3", assets / "trilha.txt"
         k = f"{self.trilha}|{self.trilha_inicio}|{self.DUR}|{orig.stat().st_mtime_ns}"
         if not (dest.exists() and chave.exists() and chave.read_text() == k):
@@ -346,7 +401,7 @@ class Video:
                 avisos.append(f"mídia do projeto não encontrada: {arq}")
 
         c, f = self.b["cor"], self.b["fonte"]
-        familias = list(dict.fromkeys(["Geist", f["texto"], f["display"], f.get("numero", "Inter Tight"), f.get("mono", "Geist Mono")]))
+        familias = list(dict.fromkeys(["Geist", f["texto"], f["display"], f.get("numero", "Inter Tight"), f.get("mono", "Geist Mono")] + list(((self.preset or {}).get("fontes") or {}))))
         faces = self._fontes(familias, assets)
         r, sb = self.b["raio"], self.b["sombra"]
         variaveis = (f'--bg:{c["fundo"]}; --sup:{c["superficie"]}; --agr:{c["superficieAgrupada"]}; --fg:{c["tinta"]}; --mut:{c["tintaSecundaria"]}; --sep:{c["separador"]}; '
@@ -409,7 +464,7 @@ window.__timelines["main"] = tl;
 '''
         (self.pasta / "index.html").write_text(page, encoding="utf-8")
         meta = {"formato": self.formato, "orientacao": "horizontal" if self.larg > self.alt else "vertical", "largura": self.larg, "altura": self.alt, "duracao": self.DUR, "fps": self.fps,
-                "saida": "mov" if self.formato == "overlay" else "mp4", "edicao": self.edicao, "branding": self.b["nome"], "trilha": self.trilha}
+                "saida": "mov" if self.formato == "overlay" else "mp4", "edicao": self.edicao, "branding": self.b["nome"], "trilha": self.trilha, "preset": self.preset["nome"] if self.preset else None}
         (self.pasta / "video.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"ok · {self.pasta.name} · {self.formato}{' horizontal' if self.deitado else ''} {self.larg}x{self.alt} · {self.DUR}s · {len(self._cenas)} cenas + {len(self._cheias)} telas cheias · "
               f"{len(caps)} legendas · {len(self._sons)} sons" + (f" · trilha {self.trilha}" if self.trilha and self.formato != "overlay" else ""))

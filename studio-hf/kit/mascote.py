@@ -19,7 +19,7 @@ Uso no montar.py (modelo em acervo/_modelos/modelo-mascote/):
     m.fechar()      # no lugar do v.montar()
 
 Mascote: pasta public/pessoal/mascotes/<nome>/sprites/ com <pose>-<boca>.png + mascote.json
-(gerada por motor/hf/mascote_sprites.py). É PESSOAL (rosto do criador): fica fora do Git.
+(gerada por motor/mascote_sprites.py). É PESSOAL (rosto do criador): fica fora do Git.
 """
 import html
 import json
@@ -113,7 +113,7 @@ class Mascote:
         meta = acha(f"pessoal/mascotes/{mascote}/sprites/mascote.json")
         if not meta:
             raise SystemExit(f"mascote '{mascote}' não encontrado em public/pessoal/mascotes/{mascote}/sprites/ "
-                             f"(gere com motor/hf/mascote_sprites.py e ligue a pasta; ver edicao-video/referencias/formato-mascote.md)")
+                             f"(gere com motor/mascote_sprites.py e ligue a pasta; ver edicao-video/modos/mascote.md)")
         self.dir = meta.parent
         self.meta = json.loads(meta.read_text(encoding="utf-8"))
         self.poses = self.meta["poses"]
@@ -122,7 +122,7 @@ class Mascote:
     def _confere(self, pose):
         if pose not in self.poses:
             raise SystemExit(f"pose '{pose}' não existe no mascote '{self.nome}' (tem: {', '.join(self.poses)}). "
-                             "Escolha outra ou gere a pose nova pela receita (formato-mascote.md, seção Pose nova).")
+                             "Escolha outra ou gere a pose nova pela receita (modos/mascote.md, seção Pose nova).")
 
     def tela(self, cid, de, ate, passo, l1="", l2=None, t2=None, corpo="", pose=None, solo=False):
         """Uma tela do passo `passo`: manchete l1 (tinta) + l2 (destaque, entra em t2 = a palavra falada) + o card.
