@@ -75,7 +75,11 @@ def projeto(arg):
 
 
 def montar(pasta):
-    r = subprocess.run([sys.executable, "montar.py"], cwd=str(pasta))
+    # carrega o kit DESTE estúdio antes de rodar o montar.py do vídeo: a pasta do vídeo pode ser um link pra outro
+    # repositório (acervo pessoal) e, sem isso, o montar.py acharia o kit de lá pelo caminho resolvido
+    codigo = ("import sys, runpy; sys.path.insert(0, sys.argv[1]); import kit; sys.argv = ['montar.py'] + sys.argv[2:]; "
+              "runpy.run_path('montar.py', run_name='__main__')")
+    r = subprocess.run([sys.executable, "-c", codigo, str(STUDIO)], cwd=str(pasta))
     if r.returncode != 0:
         falha("montar.py falhou")
 
