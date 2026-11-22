@@ -34,12 +34,12 @@ def fala(texto, wav, T):
         subprocess.run(["say", "-o", str(T / "f.aiff")] + (["-v", voz] if tem else []) + [texto], check=True)
         orig = T / "f.aiff"
     elif WIN:
-        orig = T / "f0.wav"
+        orig = T / "sintese.wav"  # nome próprio: "f0.wav" é a saída da 1ª fala e o ffmpeg recusa entrada = saída
         ps = ("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
               f"$s.SetOutputToWaveFile('{orig}'); $s.Speak([Console]::In.ReadToEnd()); $s.Dispose()")
         subprocess.run(["powershell", "-NoProfile", "-Command", ps], input=texto, text=True, check=True)
     elif shutil.which("espeak-ng") or shutil.which("espeak"):
-        orig = T / "f0.wav"
+        orig = T / "sintese.wav"
         subprocess.run([shutil.which("espeak-ng") or shutil.which("espeak"), "-v", "pt-br", "-w", str(orig), texto], check=True)
     else:
         falha("sem sintetizador de voz (macOS: say; Windows: PowerShell; Linux: espeak-ng). Grave um vídeo curto e rode preparar.py exemplo <video> <cortes.json>")
