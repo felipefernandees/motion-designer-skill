@@ -56,7 +56,14 @@ except SystemExit:
     falta("Node 22 ou mais novo (https://nodejs.org; com nvm: nvm install 22)")
 ok("ffmpeg") if shutil.which("ffmpeg") and shutil.which("ffprobe") else falta(f"ffmpeg ({BREW} ffmpeg)")
 ok(f"python {sys.version.split()[0]}")
-wb = os.environ.get("WHISPER_BIN") or shutil.which("whisper-cli") or shutil.which("whisper-cpp")
+# a etapa de cor (motor/cor.py) e o portão qa/cor_camera.py precisam de numpy e Pillow
+for _mod, _pip in (("numpy", "numpy"), ("PIL", "pillow")):
+    try:
+        __import__(_mod)
+        ok(f"python: {_pip}")
+    except ImportError:
+        falta(f"{_pip} ({'py' if WIN else 'python3'} -m pip install {_pip})")
+wb =os.environ.get("WHISPER_BIN") or shutil.which("whisper-cli") or shutil.which("whisper-cpp")
 ok("whisper-cli (transcrição local)") if wb else falta("whisper.cpp (macOS: brew install whisper-cpp; Windows: baixe o release do whisper.cpp e aponte WHISPER_BIN pro whisper-cli.exe)")
 print("  · yt-dlp (opcional, baixar vídeo de referência): " + ("ok" if shutil.which("yt-dlp") else f"{BREW} yt-dlp"))
 print("  · gh (opcional, mandar/receber melhorias): " + ("ok" if shutil.which("gh") else f"{BREW} gh"))
