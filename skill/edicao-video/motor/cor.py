@@ -376,7 +376,7 @@ def conferir(vid, prova="", marcar=True, nota_extra="", conhecido=False):
         p = carrega_preset(e["preset"])
         if p["cor"].get("look"):
             insumos += [p["pasta"] / p["cor"]["look"], p["pasta"] / p["cor"].get("receita", "cor.json")]
-        estado.marca(vid, "cor", insumos=[i for i in insumos if Path(i).exists()], nota=(nota_extra + " · " if nota_extra else "") + linha, prova=arq, pede_ok=not conhecido)
+        estado.marca(vid, "cor", insumos=[i for i in insumos if Path(i).exists()], nota=(nota_extra + " · " if nota_extra else "") + linha, prova=arq, pede_ok=not conhecido, bloco="cor")
     print("APROVADO no portão automático." + ("" if conhecido else f" Falta o OK do criador na folha (cenário ou luz ainda não aprovados): estado.py {vid} aprovar cor. "
           "Cenário já aprovado antes (memoria.md do preset)? Rode com --cenario-conhecido."))
     return True

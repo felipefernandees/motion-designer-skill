@@ -46,7 +46,18 @@ def _marca(p):
     return [p.stat().st_size, int(p.stat().st_mtime)] if p.exists() else None
 
 
-def marca(vid, etapa, status="feito", nota="", prova="", insumos=(), **extra):
+def _bloco(preset, nome):
+    """Bloco do preset.json (herdando do neutro) como texto estável: é a 'receita' de que a etapa dependeu. Mexer em
+    outra parte do preset (uma peça, a memória) não envelhece a etapa; mexer no bloco dela, sim."""
+    base = Path(__file__).resolve().parents[1] / "presets"
+    out = {}
+    for d in (base / "neutro", base / preset, base / "pessoais" / preset):
+        if (d / "preset.json").exists():
+            out.update(json.loads((d / "preset.json").read_text(encoding="utf-8")).get(nome) or {})
+    return json.dumps(out, sort_keys=True, ensure_ascii=False)
+
+
+def marca(vid, etapa, status="feito", nota="", prova="", insumos=(), bloco="", **extra):
     """Chamado pelos scripts do motor ao terminar a etapa deles. Sem estado aberto, não faz nada (vídeo antigo)."""
     e = le(vid)
     if e is None:
@@ -54,7 +65,7 @@ def marca(vid, etapa, status="feito", nota="", prova="", insumos=(), **extra):
     if etapa not in ETAPAS:
         falha(f"etapa desconhecida: {etapa} (use {', '.join(ETAPAS)})")
     e["etapas"][etapa] = {"status": status, "quando": time.strftime("%Y-%m-%d %H:%M"), "nota": nota, "prova": str(prova) if prova else "",
-                          "insumos": {str(Path(i).resolve()): _marca(i) for i in insumos}, **extra}
+                          "insumos": {str(Path(i).resolve()): _marca(i) for i in insumos}, **extra, **({"bloco": bloco, "receita": _bloco(e["preset"], bloco)} if bloco else {})}
     grava(vid, e)
     return e
 
@@ -67,6 +78,8 @@ def situacao(e):
         if not d:
             out.append((nome, "pendente", "")); continue
         mudou = [Path(k).name for k, v in d.get("insumos", {}).items() if _marca(k) != v]
+        if d.get("bloco") and _bloco(e["preset"], d["bloco"]) != d.get("receita"):
+            mudou.append(f"bloco '{d['bloco']}' do preset")
         if d["status"] != "pulado" and (mudou or sujo):
             out.append((nome, "velha", "mudou: " + ", ".join(mudou) if mudou else "uma etapa anterior foi refeita")); sujo = True
         else:

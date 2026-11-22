@@ -245,7 +245,7 @@ def main():
     lado.write_text(json.dumps({"preset": nome, "receita": r, "md5_polido": md5_audio(proxy), "antes": antes, "depois": depois,
                                 "timbre_db": delta, **info}, ensure_ascii=False, indent=1), encoding="utf-8")
     nota = f"{antes['lufs']:.1f} -> {depois['lufs']:.1f} LUFS, pico {depois['pico']:.1f} dBTP, limpeza {r['limpeza']}"
-    estado.marca(vid, "voz", insumos=[original] + presets_usados, nota=nota, prova=lado)
+    estado.marca(vid, "voz", insumos=[original], bloco="voz", nota=nota, prova=lado)  # o preset entra pelo bloco voz, não pelo arquivo inteiro
     print(f"aprovado · {proxy} regravado (original em {original.name}) · {nota}")
 
 

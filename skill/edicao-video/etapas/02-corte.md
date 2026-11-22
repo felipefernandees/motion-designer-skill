@@ -1,6 +1,7 @@
 # Etapa 02 · Corte
 
 **Entra:** bruto + roteiro. **Sai:** `cortes.json`, proxy e `edicoes/<id>.json` (falas e tempo por palavra).
+Proxy 4K (3840x2160): `preparar.py ... --4k` ou preset com `saida.resolucao: "4k"`; proxy em outro tamanho é refeito e voz e cor voltam a pendente (não testado ainda).
 **Ler antes:** `doutrina/edicao.md` (obrigatório) e o do formato: `doutrina/vertical.md` OU `doutrina/horizontal.md`.
 
 1. **Roteiro aberto ao lado.** No vídeo longo ele é o MAPA do corte (ordem dos tópicos), não o texto.
