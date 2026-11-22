@@ -60,3 +60,4 @@ studio-hf/acervo/_testes/
 
 # ---------- skill única (v4): presets de estilo pessoais, estado e LUTs gerados ----------
 skill/*/presets/pessoais/
+skill/*/maquina/local.json

@@ -39,9 +39,25 @@ wb, wm, dtw = whisper_alinhamento()
 c = json.loads(CORTES.read_text(encoding="utf-8"))
 proxy = PUBLIC / "brutos" / f"{ID}.mp4"
 if not proxy.exists():
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(BRUTO), "-map", "0:v:0", "-map", "0:a:0", "-vf", f"scale={LARG}:{ALT}:force_original_aspect_ratio=increase,crop={LARG}:{ALT},fps=30",
-                    "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-pix_fmt", "yuv420p", "-g", "30", "-c:a", "aac", "-b:a", "192k",
-                    "-movflags", "+faststart", str(proxy)], check=True)
+    # encoder e decodificação pela placa de vídeo quando a máquina tem (maquina.py); sempre 30 fps, yuv420p e 1 keyframe por segundo
+    CPU = ([], ["-c:v", "libx264", "-crf", "18", "-preset", "fast", "-pix_fmt", "yuv420p"])
+    try:
+        import maquina
+        DEC, ENC = maquina.args_decodificacao(), maquina.args_encoder("h264", "alta")
+    except Exception as e:
+        print(f"AVISO: perfil da máquina indisponível ({e}); proxy na CPU", file=sys.stderr)
+        DEC, ENC = CPU
+
+    def faz_proxy(dec, enc):
+        subprocess.run(["ffmpeg", "-v", "error", "-y"] + dec + ["-i", str(BRUTO), "-map", "0:v:0", "-map", "0:a:0", "-vf", f"scale={LARG}:{ALT}:force_original_aspect_ratio=increase,crop={LARG}:{ALT},fps=30"]
+                       + enc + ["-g", "30", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(proxy)], check=True)
+    try:
+        faz_proxy(DEC, ENC)
+    except subprocess.CalledProcessError:
+        if (DEC, ENC) == CPU:
+            raise
+        print(f"AVISO: proxy com {ENC[1]} falhou; refazendo na CPU (libx264)", file=sys.stderr)
+        faz_proxy(*CPU)
 segs, t = [], 0.0
 for a, b, txt in c:
     segs.append({"start": round(t, 3), "end": round(t + b - a, 3), "media_start": a, "text": txt}); t += b - a

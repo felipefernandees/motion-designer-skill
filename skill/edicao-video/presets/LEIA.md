@@ -27,7 +27,7 @@ Um preset guarda TODO o gosto de um tipo de vídeo num lugar só: visual, fontes
   "fontes": {"Inter": {"pesos": [400, 600, 800], "italico": [400]}},
   "legenda": {"ligada": true, "max_palavras": 3},
   "voz": {"alvo_lufs": -16, "teto_db": -1.5, "limpeza": "leve"},
-  "cor": {"look": "look.cube", "intensidade": 1.0, "vinheta": 0.28},
+  "cor": {"receita": "cor.json", "look": "look.cube", "intensidade": 1.0, "vinheta": 0.28},
   "som": {"trilha": "sempre | opcional | nunca", "trilha_volume": 0.14},
   "motion": {"densidade": "frase curta", "telas_cheias_max": 2},
   "saida": {"resolucao": "4k", "fps": 30}

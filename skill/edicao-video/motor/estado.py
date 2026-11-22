@@ -77,8 +77,9 @@ def situacao(e):
 def falta_antes(e, etapa):
     ruins = []
     for nome, st, motivo in situacao(e)[:ETAPAS.index(etapa)]:
-        if st in ("pendente", "velha") or (nome in SO_CRIADOR and st != "aprovado" and st != "pulado"):
-            ruins.append(f"{nome}: {st}" + (f" ({motivo})" if motivo else "") + (" · falta o OK do criador" if nome in SO_CRIADOR and st == "feito" else ""))
+        pede = nome in SO_CRIADOR or e["etapas"].get(nome, {}).get("pede_ok")  # pede_ok: a etapa disse que precisa do criador (ex.: cor em cenário novo)
+        if st in ("pendente", "velha") or (pede and st != "aprovado" and st != "pulado"):
+            ruins.append(f"{nome}: {st}" + (f" ({motivo})" if motivo else "") + (" · falta o OK do criador" if pede and st == "feito" else ""))
     return ruins
 
 
@@ -125,8 +126,12 @@ if __name__ == "__main__":
             falha("pular pede --motivo")
         if cmd != "pular":
             exige(vid, etapa)
-        marca(vid, etapa, {"ok": "feito", "aprovar": "aprovado", "pular": "pulado"}[cmd], nota=_opt(a, "--nota") or _opt(a, "--motivo"),
-              prova=_opt(a, "--prova"), insumos=_opt(a, "--insumo", varios=True))
+        ant = le(vid)["etapas"].get(etapa, {})
+        if cmd == "aprovar" and ant.get("status") == "feito":  # aprovar uma etapa que o script já fechou: mantém insumos, prova e medidas
+            marca(vid, etapa, "aprovado", nota=_opt(a, "--nota") or ant.get("nota", ""), prova=ant.get("prova", ""), insumos=list(ant.get("insumos", {})))
+        else:
+            marca(vid, etapa, {"ok": "feito", "aprovar": "aprovado", "pular": "pulado"}[cmd], nota=_opt(a, "--nota") or _opt(a, "--motivo"),
+                  prova=_opt(a, "--prova"), insumos=_opt(a, "--insumo", varios=True))
         print(f"{vid} · {etapa}: {cmd}")
     elif cmd == "exige":
         exige(vid, a[2])
@@ -140,5 +145,5 @@ if __name__ == "__main__":
         for nome, st, motivo in situacao(e):
             d = e["etapas"].get(nome, {})
             print(f"  {sinal[st]:5} {nome:8} {st:9} {d.get('quando', ''):16} {motivo}" + (f"  prova: {d['prova']}" if d.get("prova") else ""))
-        prox = next((n for n, st, _ in situacao(e) if st in ("pendente", "velha") or (n in SO_CRIADOR and st == "feito")), None)
+        prox = next((n for n, st, _ in situacao(e) if st in ("pendente", "velha") or ((n in SO_CRIADOR or e["etapas"].get(n, {}).get("pede_ok")) and st == "feito")), None)
         print(f"próxima: {prox or 'nada, vídeo fechado'}")

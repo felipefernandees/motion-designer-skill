@@ -20,7 +20,7 @@
 | Sons aprovados | `studio-hf/public/sfx/ui/` (Mixkit, licença em `LICENCA.txt`) |
 | Trilhas de fundo (pessoal, fora do Git) | `studio-hf/public/trilhas/<slug>.mp3` + `CATALOGO.md`; entrar com `motor/trilha.py` |
 | Brutos (proxy) e edições | `studio-hf/public/brutos/<id>.mp4`, `studio-hf/public/edicoes/<id>.json` |
-| Scripts | `motor/` desta skill: `takes.py`, `preparar.py`, `transcrever.py`, `novo.py`, `montar.py`, `folha.py`, `previa.py`, `render.py`, `trilha.py`, `demo.py` (`--horizontal` pra demo deitada), `bruto_de_audio.py`, `mascote_sprites.py`; QA em `motor/qa/` (`grade.py`, `cor_camera.py`, `quadro_parado.py`, `buracos.py`) |
+| Scripts | `motor/` desta skill: `takes.py`, `preparar.py`, `transcrever.py`, `novo.py`, `montar.py`, `folha.py`, `previa.py`, `render.py`, `trilha.py`, `demo.py` (`--horizontal` pra demo deitada), `bruto_de_audio.py`, `mascote_sprites.py`, `voz.py` (etapa 03), `cor.py` (etapa 04), `estado.py` (estado e portões de cada vídeo), `maquina.py` (o que este computador aguenta); QA em `motor/qa/` (`grade.py`, `cor_camera.py`, `quadro_parado.py`, `buracos.py`, `testar_maquina.py`) |
 | Perfil do criador (pessoal) | `perfil.md` (questionário em `modos/perfil.md`) |
 | Memória do criador (pessoal) | `MEMORY.md` (modelo em `MEMORY.exemplo.md`) |
 | Retomada | `HANDOFF.md` (pessoal) |

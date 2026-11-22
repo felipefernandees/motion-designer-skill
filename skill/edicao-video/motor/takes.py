@@ -9,7 +9,15 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 from comum import precisa, whisper
+
+try:  # perfil da máquina: quantos trechos transcrever ao mesmo tempo e com quantas threads cada (maquina.py)
+    import maquina
+    PARALELOS, EXTRA = maquina.paralelos("leve"), maquina.transcritor()["args"]
+except Exception:
+    PARALELOS, EXTRA = 1, []
+PARALELOS = int(os.environ.get("TAKES_PARALELOS", PARALELOS))
 
 if len(sys.argv) < 2:
     sys.exit(__doc__)
@@ -30,7 +38,12 @@ with tempfile.TemporaryDirectory() as tmp:
         ant = b
     if DUR - ant > 0.35:
         fala.append((ant, DUR))
-    for a, b in fala:
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.2f}", "-to", f"{b:.2f}", "-i", str(T / "a.wav"), str(T / "seg.wav")], check=True)
-        txt = subprocess.run([wb, "-m", wm, "-l", os.environ.get("WHISPER_LINGUA", "pt"), "-nt", "-np", "-f", str(T / "seg.wav")], capture_output=True, text=True).stdout.replace("\n", " ").strip()
-        print(f"[{a:7.2f} - {b:7.2f}] {txt}")
+    def transcreve(i):
+        a, b = fala[i]
+        seg = T / f"seg{i}.wav"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.2f}", "-to", f"{b:.2f}", "-i", str(T / "a.wav"), str(seg)], check=True)
+        return subprocess.run([wb, "-m", wm, "-l", os.environ.get("WHISPER_LINGUA", "pt"), "-nt", "-np"] + EXTRA + ["-f", str(seg)],
+                              capture_output=True, text=True).stdout.replace("\n", " ").strip()
+    with ThreadPoolExecutor(max_workers=max(1, PARALELOS)) as ex:  # map devolve na ordem dos trechos, não na ordem em que terminam
+        for (a, b), txt in zip(fala, ex.map(transcreve, range(len(fala)))):
+            print(f"[{a:7.2f} - {b:7.2f}] {txt}", flush=True)

@@ -13,8 +13,14 @@ from comum import falha, hyperframes, meta, montar, precisa, projeto
 args = sys.argv[1:]
 rascunho, webm, fps = "--rascunho" in args, "--webm" in args, "30"
 quatro_k = (["--resolution", "4k"] if "--4k" in args else [])
-# workers: cada um é um Chrome; no "auto" um vídeo longo estoura a RAM de um Mac de 16 GB. Padrão 2, troca com --workers N
-workers = ["--workers", args[args.index("--workers") + 1] if "--workers" in args else "2"]
+# workers: cada um é um Chrome; no "auto" um vídeo longo estoura a RAM de um Mac de 16 GB. O padrão vem do perfil da máquina
+# (maquina.py: 2 num Mac de 16 GB, mais numa máquina de 32 GB); sem ele, 2. Troca com --workers N
+try:
+    import maquina
+    _padrao = str(maquina.workers_render())
+except Exception:
+    _padrao = "2"
+workers = ["--workers", args[args.index("--workers") + 1] if "--workers" in args else _padrao]
 if "--fps" in args:
     fps = args[args.index("--fps") + 1]
 pos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--fps", "--workers"))]
