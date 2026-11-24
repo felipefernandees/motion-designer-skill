@@ -1,7 +1,7 @@
 # Mudanças na skill (o mais novo em cima)
 
 Cada entrada diz quem mexeu, o que mudou, como foi testado e o que ficou pendente. Quem for mexer no motor lê isto antes.
-Nada abaixo foi commitado: está tudo no worktree `motion-designer-skill-v4`, branch `felipe/skill-unica-v4`, só no PC.
+Tudo abaixo foi commitado em 2026-11-24 no branch `felipe/skill-unica-v4` (worktree `motion-designer-skill-v4`, PC), sem push.
 
 ## 2026-11-24 · terminal do YouTube (Short Drama) · resposta à pendência 1 do lote
 
@@ -32,7 +32,7 @@ Nada. As etapas 08 e 09 já mandam reels pro `render.py`, e assim fica. **Não t
   vídeo (ex.: a linha do tempo de editor com zoom). Virou o passo 0 da `etapas/05-pauta.md` e regra no `estilo.md` do youtube-premium.
 - **4K na raea com 4 processos** por padrão (`render_raea.py`) e medição de 2, 4 e 6 antes de cada render 4K inteiro (`maquina/LEIA.md`).
 - Do Short Drama, só os cantos arredondados da câmera viram padrão (já estão no `motor.tsx`). Mockup de celular reprovado.
-- Commit: continua nada commitado (pendência 4).
+- Commit: feito em 2026-11-24, sem push (pendência 4 encerrada).
 
 ## 2026-11-24 · terminal da publi MCP (reels) · preparação do lote de 7 reels
 
