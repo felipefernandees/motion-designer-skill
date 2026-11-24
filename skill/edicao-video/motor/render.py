@@ -21,6 +21,11 @@ try:
 except Exception:
     _padrao = "2"
 workers = ["--workers", args[args.index("--workers") + 1] if "--workers" in args else _padrao]
+gpu = ["--gpu"] if "--gpu" in args else []  # --gpu: codifica na placa (NVENC) e deixa o processador só pros Chromes
+if "--blocos" in args:  # --blocos: vídeo longo em 4K. Reinicia os Chromes a cada 2 blocos (o processo de GPU vaza memória) e guarda cada bloco pronto
+    import os
+    os.environ.update(HF_SEGMENTED_CAPTURE="true", HF_SEGMENT_FRAMES="240", HF_SEGMENT_BROWSER_RECYCLE="2")
+    gpu += ["--resume", "--keep-segments"]
 if "--fps" in args:
     fps = args[args.index("--fps") + 1]
 pos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--fps", "--workers"))]
@@ -42,6 +47,9 @@ def sonda(arq):
                            "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(arq)], capture_output=True, text=True).stdout.split()
 
 
+from fila import vaga
+_vaga = vaga("render")  # um render por vez na máquina, mesmo com vários terminais (motor/fila.py)
+_vaga.__enter__()
 if m["formato"] == "overlay":
     out = base.with_suffix(".mov")
     hyperframes(["render", "--format", "mov", "--fps", fps] + quatro_k + workers + ["-o", out, "--quiet"], p)
@@ -55,5 +63,5 @@ if m["formato"] == "overlay":
         print(w)
 else:
     out = base.with_suffix(".mp4")
-    hyperframes(["render", "--format", "mp4", "--fps", fps, "--quality", qualidade] + quatro_k + workers + ["-o", out, "--quiet"], p)
+    hyperframes(["render", "--format", "mp4", "--fps", fps, "--quality", qualidade] + quatro_k + workers + gpu + ["-o", out, "--quiet"], p)
     print(f"{out}  ({' '.join(sonda(out))})")

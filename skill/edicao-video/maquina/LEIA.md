@@ -23,6 +23,27 @@ Encoder que aparece no ffmpeg mas falha no teste (driver velho, ffmpeg antigo pr
 ```
 Chaves aceitas: as do bloco `decisao` de `python3 motor/maquina.py --json`. Encoder que não existe no ffmpeg é recusado com aviso. Pra um script só: `takes.py` aceita `TAKES_PARALELOS=n`; `render.py` aceita `--workers n`.
 
+## Render na placa pela raea (`motor/render_raea.py`)
+Lê o mesmo `index.html` que o `montar.py` gera e desenha em TSX nativo, sem navegador. Corte, voz, cor, peças e tempos continuam vindo do kit: só o motor de render muda.
+- **Comando:** `render_raea.py <video> <saida> [--rascunho] [--4k] [--quadros 100,2500] [--ate N] [--sem-montar]`. `--quadros` confere cenas soltas em segundos. O final respeita os portões do `estado.py`.
+- **Binário:** `C:\ferramentas\raea\raea\bin\raea.exe` (ou `RAEA_BIN`). Nunca o `raea.cmd` da raiz: ele abre a janela do app e trava.
+- **Não mandar a página HTML pra raea:** no Windows a mídia falha com `os error 123` e cai no modo lento. 150 quadros não fecharam em 170 s.
+- **Câmera em 4K pesa:** decodificar o bruto 4K era cerca de 650 dos 757 ms de cada quadro. Para 1080p, gerar `assets/bruto-1080.mp4` (NVENC, `-bf 0 -g 30`, 37 mil quadros em 80 s); o script usa sozinho. Medido com ela: 93,5 ms por quadro no trecho inicial.
+- **`--frames` não funciona com `<Composition>`:** a raea avisa `NOT APPLIED` e renderiza tudo. Para testar um trecho, usar `--ate N`, que corta nos dados.
+- **Código 1 com `APPLIED`:** o vídeo saiu e a checagem reclamou de algo. A régua da linha do tempo sai da tela de propósito e cai nisso. O script lista o aviso e segue.
+- **Fica de fora:** filtros SVG de lente e brilho. O mosaico vira um desfoque em degraus.
+- **Peça nova no kit:** se ela anima por JS, precisa da mesma curva em `raea/motor.tsx`, senão aparece parada.
+- **Processos:** padrão no Windows 6 em 1080p (medido) e 4 em 4K (pedido do Felipe em 2026-11-24). **Antes de cada render 4K inteiro,
+  medir:** `--4k --rascunho --ate 900 --processos N` com 2, 4 e 6, comparar os quadros por segundo e rodar o final com o mais rápido.
+- **REELS NA RAEA: ABANDONADO (decisão do Felipe, 2026-11-24).** Reels vão sempre pelo `render.py`, como já fazem. O `render_raea.py`
+  recusa vídeo em pé. Motivo: o motion de cada reels mora no `anima.js` do vídeo (GSAP), que só o navegador roda; consertar a câmera
+  e o `#panel` deixaria o reels sem motion. A publi MCP v4 saiu na raea por um TSX escrito à mão (`raea/exemplos/publi-mcp-v4.tsx`), só referência.
+
+## Fila entre terminais (`motor/fila.py`, 2026-11-24)
+Vários terminais editando ao mesmo tempo (modo lote) não podem renderizar todos juntos. A fila segura: `render` 1 (render.py e render_raea.py),
+`gpu` 2 (proxy do preparar.py e cor.py aplicar), `whisper` 2 (takes.py). A trava é do sistema operacional e some quando o processo morre.
+`python3 motor/fila.py` mostra quem ocupa. `FILA_<NOME>=N` muda o limite. Detalhe e ordem do lote: `modos/lote.md`.
+
 ## Instalar no Windows com a RTX 5070 (Ryzen 7 7800X3D, 32 GB)
 1. **Driver NVIDIA** recente (a série 50 exige a família 570 ou mais nova). Conferir: `nvidia-smi` no terminal mostra a placa.
 2. **ffmpeg completo e recente** (7.1 ou mais novo, com NVENC): `winget install Gyan.FFmpeg`. Conferir: `ffmpeg -hide_banner -encoders | findstr nvenc` lista `h264_nvenc` e `hevc_nvenc`; `ffmpeg -hide_banner -hwaccels` lista `cuda`.

@@ -12,7 +12,7 @@ O que faz:
      'limpeza') -> compressor suave -> ganho até o alvo + limiter de segurança -> loudnorm em DUAS passadas (modo
      linear: um ganho só, sem bombear) -> limiter no teto (com compensação de atraso: o tempo não muda).
   3. Regrava o proxy com o vídeo copiado sem recodificar e o áudio novo.
-Receita (preset.json, bloco "voz"): alvo_lufs, teto_db, limpeza = nenhuma | leve | forte.
+Receita (preset.json, bloco "voz"): alvo_lufs, teto_db, limpeza = nenhuma | leve | sala | forte.
 
 Portão (código 1 e o proxy fica como estava): volume a mais de 1 LU do alvo, pico real acima do teto, ou duração do
 áudio diferente da original (nem 1 amostra: a legenda por palavra depende do tempo). Passou: marca o estado na etapa voz
@@ -31,10 +31,10 @@ from comum import PUBLIC, falha, precisa
 PRESETS = Path(os.environ.get("EDICAO_PRESETS", Path(__file__).resolve().parents[1] / "presets"))
 # afftdn: (nr = redução máxima em dB, nf = ruído medido + este tanto). O nf do afftdn não está na escala do RMS medido: só age
 # com ele 14 a 20 dB acima. Medido em 2026-11-22 (voz + ruído rosa): leve tira ~8 dB de ruído e -0,4 dB de agudo; forte ~16 dB e -0,9 dB
-LIMPEZA = {"nenhuma": None, "leve": (12, 14), "forte": (24, 20)}
+LIMPEZA = {"nenhuma": None, "leve": (12, 14), "sala": (12, 14), "forte": (24, 20)}  # sala = leve + expansor que abaixa a cauda de eco
 TOLERANCIA_LU = 1.0
 MARGEM_PRE = 1.0    # limiter antes do loudnorm fica 1 dB abaixo do teto (deixa o loudnorm em modo linear)
-MARGEM_FINAL = 0.3  # limiter final mede pico de amostra; o pico real (entre amostras) passa um pouco: folga de 0,3 dB
+MARGEM_FINAL = 0.3  # limiter final mede pico de amostra; o pico real passa um pouco: folga de 0,3 dB
 ETIQUETA = "voz-polida"
 
 
@@ -142,6 +142,8 @@ def cadeia(antes, r):
         # o afftdn ATRASA o som em meia janela (25 ms, medido em 2026-11-22) e come o fim: completa o fim e corta o começo
         d = atraso(antes["sr"], dn) or 0
         partes.append(f"apad=pad_len={d},{dn},atrim=start_sample={d},asetpts=PTS-STARTPTS" if d > 0 else dn)
+    if r["limpeza"] == "sala":  # abaixa até 9 dB o que fica 14 dB abaixo da fala (cauda da sala); não tem atraso
+        partes.append(f"agate=threshold={10 ** ((antes['lufs'] - 14) / 20):.5f}:ratio=1.8:range=0.35:attack=8:release=140:knee=3:detection=rms")
     # compressor suave: só pega o que passa 4 dB acima da fala média (grito, risada), 2:1, ataque lento (não come a consoante).
     # Limiar NA fala média (medido em 2026-11-22) puxava respiração e ruído pra cima junto: LRA subiu de 5,5 pra 5,9
     partes.append(f"acompressor=threshold={antes['lufs'] + 4:.1f}dB:ratio=2:attack=20:release=250:knee=4:makeup=1")
@@ -163,9 +165,15 @@ def processa(original, proxy, saida, r, antes):
     ln = (f"loudnorm=I={r['alvo_lufs']}:TP={r['teto_db']}:LRA={lra}:measured_I={b['input_i']}:measured_TP={b['input_tp']}:measured_LRA={b['input_lra']}"
           f":measured_thresh={b['input_thresh']}:offset={b['target_offset']}:linear=true:print_format=json")
     final = f"{pre2},{ln},aresample={antes['sr']},{limitador(r['teto_db'] - MARGEM_FINAL)}"
-    log = _ff(["-i", str(proxy), "-i", str(original), "-filter_complex", f"[1:a:0]{final}[a]", "-map", "0:v:0", "-map", "[a]",
-               "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-metadata:s:a:0", f"handler_name={ETIQUETA}", "-movflags", "+faststart", "-y", str(saida)])
+    def grava(filtro):
+        return _ff(["-i", str(proxy), "-i", str(original), "-filter_complex", f"[1:a:0]{filtro}[a]", "-map", "0:v:0", "-map", "[a]",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-metadata:s:a:0", f"handler_name={ETIQUETA}", "-movflags", "+faststart", "-y", str(saida)])
+    log = grava(final)
     modo = json.loads(log[log.rindex("{"):log.rindex("}") + 1]).get("normalization_type", "?")
+    pico = medidas(saida)[0]["pico"]
+    if pico > r["teto_db"]:  # o pico entre amostras e o AAC passam do limiter (0,9 + 0,2 dB no 115): um ganho fixo devolve ao teto
+        final += f",volume={r['teto_db'] - pico - 0.1:.2f}dB"
+        grava(final)
     return {"filtro": final, "ganho_db": round(ganho, 2), "loudnorm": modo}
 
 

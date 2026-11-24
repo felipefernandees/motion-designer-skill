@@ -26,8 +26,10 @@ Um preset guarda TODO o gosto de um tipo de vídeo num lugar só: visual, fontes
   "destaque": "#1E9BF0",
   "fontes": {"Inter": {"pesos": [400, 600, 800], "italico": [400]}},
   "legenda": {"ligada": true, "max_palavras": 3},
-  "voz": {"alvo_lufs": -16, "teto_db": -1.5, "limpeza": "leve"},
-  "cor": {"receita": "cor.json", "look": "look.cube", "intensidade": 1.0, "vinheta": 0.28},
+  "voz": {"alvo_lufs": -16, "teto_db": -1.5, "limpeza": "nenhuma | leve | sala | forte"},
+  "cor": {"receita": "cor.json", "look": "look.cube", "intensidade": 1.0, "vinheta": 0.28, "entrada": "dlog"},
+  // entrada (opcional): força dlog|normal em vez de detectar. No cor.json: "ajuste_final" (curva 1D depois do look, assada no look.cube)
+  // e "igualar" {"alvo", "tolerancia"} (assinatura do look aprovado; salas de luz em presets/<nome>/salas/<sala>.cube + .json). Ver etapas/04-cor.md.
   "som": {"trilha": "sempre | opcional | nunca", "trilha_volume": 0.14},
   "motion": {"densidade": "frase curta", "telas_cheias_max": 2},
   "saida": {"resolucao": "4k", "fps": 30}

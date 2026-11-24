@@ -44,6 +44,8 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.2f}", "-to", f"{b:.2f}", "-i", str(T / "a.wav"), str(seg)], check=True)
         return subprocess.run([wb, "-m", wm, "-l", os.environ.get("WHISPER_LINGUA", "pt"), "-nt", "-np"] + EXTRA + ["-f", str(seg)],
                               capture_output=True, text=True).stdout.replace("\n", " ").strip()
+    from fila import vaga
+    _v = vaga("whisper"); _v.__enter__()  # no máximo 2 transcrições na placa entre terminais (motor/fila.py)
     with ThreadPoolExecutor(max_workers=max(1, PARALELOS)) as ex:  # map devolve na ordem dos trechos, não na ordem em que terminam
         for (a, b), txt in zip(fala, ex.map(transcreve, range(len(fala)))):
             print(f"[{a:7.2f} - {b:7.2f}] {txt}", flush=True)

@@ -5,7 +5,7 @@ description: Edição de vídeo + motion design numa skill só, no HyperFrames. 
 
 # Skill: edicao-video (edição + motion design)
 
-Uma skill, um motor (HyperFrames + scripts em `motor/`), um estúdio (`studio-hf/` na raiz do repositório ou `MOTION_STUDIO_HF`). O trabalho anda por ETAPAS com portão, o gosto vem de um PRESET, e cada vídeo tem um ARQUIVO DE ESTADO que diz onde ele parou.
+Uma skill, um motor (HyperFrames + scripts em `motor/`), um estúdio (`studio-hf/` na raiz do repositório ou `MOTION_STUDIO_HF`). O trabalho anda por ETAPAS com portão, o gosto vem de um PRESET, e cada vídeo tem um ARQUIVO DE ESTADO que diz onde ele parou. A composição é sempre a do kit; no PC com NVIDIA, o render de vídeo longo sai pela raea (`motor/render_raea.py`, ver `maquina/LEIA.md`), sem navegador.
 
 ## Antes de qualquer coisa (nesta ordem)
 1. `perfil.md` (pessoal). Não existe? Rodar `modos/perfil.md` antes.
@@ -20,6 +20,7 @@ Uma skill, um motor (HyperFrames + scripts em `motor/`), um estúdio (`studio-hf
 | Vídeo já editado por outra pessoa, só falta o motion | `modos/overlay.md` |
 | Vídeo 100% animado com o mascote | `modos/mascote.md` |
 | Criar ou mudar um preset, "grava isso no preset" | `presets/LEIA.md` |
+| Vários vídeos de uma vez (lote, "tenho 7 pra editar") | `modos/lote.md` (ordem, o que roda em paralelo, terminais) |
 | Questionário de perfil | `modos/perfil.md` |
 | Trocar melhoria com o time (PR) | `COLABORACAO.md` na raiz |
 
@@ -46,6 +47,9 @@ Etapa que termina marca o estado (`motor/estado.py <id> ok <etapa>`; os scripts 
 - Antes de entregar, varrer a tela gravada atrás de dado sensível e AVISAR com o tempo (não borrar por conta própria).
 - Regras de texto, pastas e resolução do criador: `perfil.md`.
 - Máquina: `python3 motor/maquina.py` diz o que este computador aguenta (placa de vídeo, núcleos, memória) e os scripts usam sozinhos. Detalhe em `maquina/LEIA.md`.
+
+## Mudanças recentes
+`MUDANCAS.md` (o que mudou, quem mexeu, o que ficou pendente). Ler antes de mexer no motor.
 
 ## Onde mora cada coisa
 `MAPA.md` (arquitetura do kit, peças prontas, pegadinhas). Doutrina em `doutrina/` (ler sob demanda, cada etapa diz qual). Memória geral em `MEMORY.md`; a de cada estilo em `presets/<nome>/memoria.md`. Motor antigo (Remotion): `motor-legado/` + `studio/`, só pra reabrir motion antigo.

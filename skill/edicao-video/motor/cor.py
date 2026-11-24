@@ -19,6 +19,9 @@ Como funciona:
     um keyframe por segundo e o ÁUDIO DO PROXY ATUAL copiado sem mexer (pode já ter passado pela etapa de voz).
   - Entrada Normal (não log) não recebe a curva de log: recebe só a parte criativa do look (o que o look faz a mais
     que a neutra), na intensidade de cor.json -> normal.intensidade (0 = não trata). Preset com cor.look null = não trata.
+  - Igualar (2026-11-24): com "igualar" no cor.json, o aplicar mede a assinatura do vídeo tratado e, se a luz da sala
+    fugir do alvo, aplica uma LUT de sala (conhecida em presets/<nome>/salas/ ou calibrada na hora). Ver etapas/04-cor.md.
+  - Entrada: preset.json -> cor.entrada força dlog|normal quando o --entrada é auto.
 Contrato do bloco cor do preset.json: presets/LEIA.md. Receita (curvas, máscara, vinheta): presets/<nome>/cor.json."""
 import json
 import os
@@ -206,9 +209,22 @@ def look(nome):
         falha(f"o preset {nome} não trata cor (cor.look null)")
     t = time.time()
     arq = p["pasta"] / p["cor"]["look"]
-    grava_cube(calcula_lut(p, "dlog"), arq, f"{nome} D-Log M")
+    grava_cube(_ajuste_final(p, calcula_lut(p, "dlog")), arq, f"{nome} D-Log M")
     print(f"ok · {arq} · {PONTOS} pontos · {time.time() - t:.1f}s")
     return arq
+
+
+def _ajuste_final(p, cores):
+    """Curva 1D aprovada depois do look (cor.json -> ajuste_final, .cube na pasta do preset). Sem a chave, não muda nada."""
+    nome = (receita(p) or {}).get("ajuste_final")
+    if not nome:
+        return cores
+    arq = p["pasta"] / nome
+    if not arq.exists():
+        falha(f"cor.json pede ajuste_final mas o arquivo não existe: {arq}")
+    curva = np.array([[float(v) for v in l.split()] for l in arq.read_text(encoding="utf-8").splitlines() if l[:1].isdigit()])
+    x = np.linspace(0, 1, len(curva))
+    return np.stack([np.interp(cores[:, k], x, curva[:, k]) for k in range(3)], 1)
 
 
 def _lut_efetiva(p, entrada, pasta_tmp):
@@ -247,19 +263,164 @@ def vinheta_png(p, w, h, arq):
     return arq
 
 
-def cadeia(lut, vin, w, h, fps=True):
-    """filter_complex: bruto -> tamanho do proxy em 16 bits -> LUT -> vinheta -> 8 bits Rec.709. [0]=bruto, [1]=vinheta."""
+def _esc(arq):
+    return str(arq).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
+
+
+def cadeia(lut, vin, w, h, fps=True, sala=None):
+    """filter_complex: bruto -> tamanho do proxy em 16 bits -> LUT -> vinheta -> sala -> 8 bits Rec.709. [0]=bruto, [1]=vinheta.
+    sala = LUT da luz da sala (igualar): entra DEPOIS da vinheta, porque foi medida e calibrada no quadro já com vinheta."""
     f = f"[0:v:0]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}" + (",fps=30" if fps else "") + ",format=gbrp16le"
     if lut:
-        caminho = str(lut).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
-        f += f",lut3d=file='{caminho}':interp=tetrahedral"
+        f += f",lut3d=file='{_esc(lut)}':interp=tetrahedral"
     if vin:
         f += "[c];[1:v]format=gbrp16le[v];[c][v]blend=all_mode=multiply:shortest=1"
+    if sala:
+        f += f",lut3d=file='{_esc(sala)}':interp=tetrahedral"
     return f + ",scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[o]"
 
 
 def _entrada_vin(vin):
     return ["-loop", "1", "-framerate", "30", "-i", str(vin)] if vin else []
+
+
+# ---------- igualar a luz da sala (2026-11-24) ----------
+# Problema que resolve: o look do preset foi aprovado numa luz (manhã de 23/11). Gravado na mesma sala com outra luz
+# (noite de 23/11), o MESMO look deixa parede e pele mais escuras e frias (medido no 0133: pele 132 contra 145, parede
+# 39 contra 64). Solução: medir a "assinatura" do vídeo já tratado (pele, fundo escuro, fundo claro) e, se ela fugir do
+# alvo do preset (cor.json -> igualar.alvo), aplicar uma LUT de sala depois da vinheta. Salas conhecidas moram em
+# presets/<nome>/salas/<sala>.cube + <sala>.json (assinatura de quando a sala foi calibrada). Luz nova: calibra sozinho,
+# grava a sala nova e avisa (pede OK do criador na folha de prova).
+def _pele(a):
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return (r > 85) & (r > g * 1.12) & (g > b * 0.98) & (r < 235)
+
+
+def _assinatura_img(q):
+    """pele (mediana no centro), fundo escuro e fundo claro (média das duas metades, pela luma, do fundo no terço de cima)."""
+    h, w = q.shape[:2]
+    pele = _pele(q)
+    centro = np.zeros((h, w), bool)
+    centro[int(.2 * h):int(.69 * h), int(.22 * w):int(.83 * w)] = True
+    alto = np.zeros((h, w), bool)
+    alto[:int(.35 * h)] = True
+    y = q @ np.array([0.2126, 0.7152, 0.0722])
+    led = (q[..., 2] > q[..., 0] * 1.25) & (q[..., 2] > 60)
+    f = q[alto & ~pele & ~led & (y > 6) & (y < 200)]
+    yf = f @ np.array([0.2126, 0.7152, 0.0722])
+    meio = np.median(yf)
+    pm = q[pele & centro]
+    return {"pele": np.median(pm, 0) if len(pm) > 50 else np.full(3, np.nan), "escuro": f[yf <= meio].mean(0), "claro": f[yf > meio].mean(0)}
+
+
+def _quadros_tratados(bruto, lut, vin, w, h, sala=None, k=6):
+    sw, sh = (270, 480) if h > w else (480, 270)
+    fc = cadeia(lut, vin, w, h, fps=False, sala=sala).replace(",scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", f",scale={sw}:{sh},format=rgb24")
+    out = []
+    for t in tempos(bruto, k):
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", str(bruto)] + _entrada_vin(vin) +
+                           ["-filter_complex", fc, "-map", "[o]", "-frames:v", "1", "-f", "rawvideo", "-"], capture_output=True, check=True)
+        out.append(np.frombuffer(r.stdout, np.uint8).reshape(sh, sw, 3).astype(np.float64))
+    return out
+
+
+def assinatura(bruto, lut, vin, w, h, sala=None):
+    ims = _quadros_tratados(bruto, lut, vin, w, h, sala)
+    a = [_assinatura_img(q) for q in ims]
+    return {k: np.nanmedian(np.stack([x[k] for x in a]), 0) for k in ("pele", "escuro", "claro")}
+
+
+def distancia(a, b):
+    """Maior diferença média por canal entre duas assinaturas (0..255). Pele ausente (sem rosto) não conta."""
+    d = [float(np.mean(np.abs(np.asarray(a[k]) - np.asarray(b[k])))) for k in ("pele", "escuro", "claro")]
+    return max(x for x in d if not np.isnan(x))
+
+
+def _fmt(s):
+    return " · ".join(f"{k} {np.round(np.asarray(s[k])).astype(int).tolist()}" for k in ("pele", "escuro", "claro"))
+
+
+def _smooth_np(x, a, b):
+    u = np.clip((x - a) / (b - a), 0, 1)
+    return u * u * (3 - 2 * u)
+
+
+def _cube_sala(s0, alvo, n=PONTOS):
+    """LUT de sala: curva por canal que leva a pele ao alvo + ganho no fundo (escuro e claro, misturados pela luma),
+    só nos tons do fundo da sala (nem pele, nem LED azul). Mesma conta da v4 da publi MCP (2026-11-23), generalizada."""
+    p0, e0, c0 = (np.asarray(s0[k], float) for k in ("pele", "escuro", "claro"))
+    pa, ea, ca = (np.asarray(alvo[k], float) for k in ("pele", "escuro", "claro"))
+    expo = np.log(np.clip(pa, 1, 254) / 255) / np.log(np.clip(p0, 1, 254) / 255)
+    base = lambda v: 255 * np.clip(np.asarray(v, float) / 255, 0, 1) ** expo
+    e = np.linspace(0, 1, n)
+    bb, gg, rr = np.meshgrid(e, e, e, indexing="ij")
+    x = base(np.stack([rr.ravel(), gg.ravel(), bb.ravel()], 1) * 255)
+    e1, c1 = base(e0), base(c0)
+    lum = lambda v: v[..., 0] * 0.2126 + v[..., 1] * 0.7152 + v[..., 2] * 0.0722
+    br, l = x[:, 2] / np.maximum(x[:, 0], 1), lum(x)
+    chave = _smooth_np(br, 0.72, 0.84) * (1 - _smooth_np(br, 1.32, 1.6)) * _smooth_np(l, 11, 20) * (1 - _smooth_np(l, 50, 96))
+    m = _smooth_np(l, float(lum(e1)) - 1, float(lum(c1)) + 1)[:, None]
+    ganho = (ea / np.maximum(e1, 1)) * (1 - m) + (ca / np.maximum(c1, 1)) * m
+    return np.clip(x * (1 + chave[:, None] * (ganho - 1)) / 255, 0, 1)
+
+
+def salas(p):
+    """Salas conhecidas do preset: [(nome, cube, assinatura)]."""
+    pasta = p["pasta"] / "salas"
+    out = []
+    for js in sorted(pasta.glob("*.json")) if pasta.exists() else []:
+        cube = js.with_suffix(".cube")
+        if cube.exists():
+            out.append((js.stem, cube, json.loads(js.read_text(encoding="utf-8"))["assinatura"]))
+    return out
+
+
+def igualar(p, vid, bruto, lut, vin, w, h):
+    """Escolhe (ou calibra) a LUT de sala. Devolve (cube ou None, nota, conhecida)."""
+    r = (receita(p) or {}).get("igualar")
+    if not r:
+        return None, "", True
+    alvo, tol = r["alvo"], float(r.get("tolerancia", 4))
+    s0 = assinatura(bruto, lut, vin, w, h)
+    d0 = distancia(s0, alvo)
+    print(f"igualar · só o preset: {_fmt(s0)} · distância do alvo {d0:.1f} (tolerância {tol})")
+    if d0 <= tol:
+        return None, f"luz igual à do preset (distância {d0:.1f})", True
+    conhecidas = sorted(((distancia(s0, a), n, c) for n, c, a in salas(p)), key=lambda x: x[0])
+    for d, n, c in conhecidas[:1]:
+        if d <= tol * 1.5:
+            s1 = assinatura(bruto, lut, vin, w, h, sala=c)
+            d1 = distancia(s1, alvo)
+            print(f"igualar · sala conhecida {n} (assinatura a {d:.1f}): {_fmt(s1)} · distância do alvo {d1:.1f}")
+            if d1 <= tol * 1.5:
+                return c, f"sala {n} (distância {d0:.1f} -> {d1:.1f})", True
+    # luz nova: calibra, confere e grava a sala nova
+    pasta = p["pasta"] / "salas"
+    pasta.mkdir(exist_ok=True)
+    nome = f"auto-{time.strftime('%Y-%m-%d')}-{vid}"
+    cube = pasta / f"{nome}.cube"
+    ef = {k: np.asarray(alvo[k], float) for k in alvo}
+    melhor = None
+    for _ in range(3):
+        grava_cube(_cube_sala(s0, ef), cube, f"sala {nome}")
+        s1 = assinatura(bruto, lut, vin, w, h, sala=cube)
+        d1 = distancia(s1, alvo)
+        print(f"igualar · calibrando {nome}: {_fmt(s1)} · distância do alvo {d1:.1f}")
+        if melhor is None or d1 < melhor[0]:
+            melhor = (d1, {k: v.copy() for k, v in ef.items()})
+        if d1 <= tol:
+            break
+        for k in ef:
+            if not np.isnan(s1[k]).any():
+                ef[k] = ef[k] * np.clip(np.asarray(alvo[k], float) / np.maximum(s1[k], 1), 0.85, 1.18)
+    d1, ef = melhor
+    grava_cube(_cube_sala(s0, ef), cube, f"sala {nome}")
+    cube.with_suffix(".json").write_text(json.dumps({"assinatura": {k: np.round(v, 1).tolist() for k, v in s0.items()},
+                                                     "criada": time.strftime("%Y-%m-%d %H:%M"), "video": vid, "distancia_final": round(d1, 1)},
+                                                    ensure_ascii=False, indent=1), encoding="utf-8")
+    aviso = "" if d1 <= tol * 1.5 else f" · AINDA LONGE do alvo ({d1:.1f}): conferir a folha com atenção"
+    print(f"igualar · sala NOVA gravada em {cube.name} (distância {d0:.1f} -> {d1:.1f}){aviso}")
+    return cube, f"sala nova {nome} (distância {d0:.1f} -> {d1:.1f}){aviso}", False
 
 
 # ---------- leitura de quadros e medidas ----------
@@ -421,11 +582,14 @@ def aplicar(vid, bruto="", entrada="auto", prova="", conhecido=False):
     if _hdr(bruto):
         falha("bruto em HDR (HLG/PQ, típico do iPhone): cor.py não trata HDR. Grave em SDR ou converta antes")
     if entrada == "auto":
-        entrada, preto, sat = detectar(sem_cor)
-        print(f"entrada detectada: {entrada} (preto em {preto:.0f}/255, saturação {sat:.2f})")
+        det, preto, sat = detectar(sem_cor)
+        entrada = p["cor"].get("entrada") or det  # preset que grava sempre em D-Log força "dlog" (a detecção já errou no 0131)
+        print(f"entrada: {entrada} (detecção: {det}, preto em {preto:.0f}/255, saturação {sat:.2f})"
+              + (" · preset força a entrada" if p["cor"].get("entrada") else ""))
     info = _probe(proxy, "width,height,nb_read_packets")
     w, h, nq = int(info["width"]), int(info["height"]), int(info["nb_read_packets"])
     enc, dec, de_onde = _maquina()
+    from fila import vaga
     with tempfile.TemporaryDirectory() as tmp:
         lut = _lut_efetiva(p, entrada, tmp)
         vin = vinheta_png(p, w, h, Path(tmp) / "vinheta.png") if lut else None
@@ -433,13 +597,16 @@ def aplicar(vid, bruto="", entrada="auto", prova="", conhecido=False):
             print(f"preset {p['nome']} não trata entrada {entrada}: proxy fica como está")
             estado.marca(vid, "cor", status="pulado", motivo=f"entrada {entrada} sem tratamento no preset {p['nome']}")
             return True
+        sala, nota_sala, sala_ok = igualar(p, vid, bruto, lut, vin, w, h) if entrada == "dlog" else (None, "", True)
+        conhecido = conhecido and sala_ok
         saida = proxy.with_name(f"{vid}.cor-tmp.mp4")
         cmd = (["ffmpeg", "-v", "error", "-stats", "-y"] + dec + ["-i", str(bruto)] + _entrada_vin(vin) + ["-i", str(proxy),
-               "-filter_complex", cadeia(lut, vin, w, h), "-map", "[o]", "-map", f"{2 if vin else 1}:a:0?", "-c:a", "copy"] + enc + ["-g", "30", "-force_key_frames", "expr:gte(t,n_forced)",
+               "-filter_complex", cadeia(lut, vin, w, h, sala=sala), "-map", "[o]", "-map", f"{2 if vin else 1}:a:0?", "-c:a", "copy"] + enc + ["-g", "30", "-force_key_frames", "expr:gte(t,n_forced)",
                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", str(saida)])
-        t0 = time.time()
-        subprocess.run(cmd, check=True)
-        dt = time.time() - t0
+        with vaga("gpu"):
+            t0 = time.time()
+            subprocess.run(cmd, check=True)
+            dt = time.time() - t0
     novo = _probe(saida, "width,height,nb_read_packets,r_frame_rate")
     if int(novo["nb_read_packets"]) != nq or (int(novo["width"]), int(novo["height"])) != (w, h):
         saida.unlink(missing_ok=True)
@@ -447,7 +614,7 @@ def aplicar(vid, bruto="", entrada="auto", prova="", conhecido=False):
     os.replace(saida, proxy)
     dur = duracao(proxy)
     print(f"cor aplicada · {vid} · entrada {entrada} · {nq} quadros · {dur:.1f}s de vídeo em {dt:.1f}s ({dur / dt:.2f}x tempo real) · encoder {de_onde}")
-    ok = conferir(vid, prova, nota_extra=f"entrada {entrada}, LUT {Path(lut).name}, {dt:.0f}s", conhecido=conhecido)
+    ok = conferir(vid, prova, nota_extra=f"entrada {entrada}, LUT {Path(lut).name}" + (f", {nota_sala}" if nota_sala else "") + f", {dt:.0f}s", conhecido=conhecido)
     if not ok:
         print(f"proxy sem cor guardado em {sem_cor}; ajuste o cor.json (cor.py look {p['nome']}) e rode aplicar de novo", file=sys.stderr)
     return ok
@@ -459,9 +626,12 @@ def quadro(video, t, saida, preset, entrada="auto"):
         entrada = detectar(video)[0]
     with tempfile.TemporaryDirectory() as tmp:
         lut = _lut_efetiva(p, entrada, tmp)
-        vin = vinheta_png(p, 1920, 1080, Path(tmp) / "vinheta.png") if lut else None
+        lados = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(video)],
+                               capture_output=True, text=True).stdout.strip().split(",")
+        w, h = (1080, 1920) if int(lados[1]) > int(lados[0]) else (1920, 1080)  # bruto em pé não pode ser achatado em 16:9
+        vin = vinheta_png(p, w, h, Path(tmp) / "vinheta.png") if lut else None
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", str(video)] + _entrada_vin(vin) +
-                       ["-filter_complex", cadeia(lut, vin, 1920, 1080, fps=False).replace(",scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", ",format=rgb24"),
+                       ["-filter_complex", cadeia(lut, vin, w, h, fps=False).replace(",scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", ",format=rgb24"),
                         "-map", "[o]", "-frames:v", "1", str(saida)], check=True)
     print(f"ok · {saida} · entrada {entrada}")
 

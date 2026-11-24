@@ -170,6 +170,10 @@ class Video:
         self._legenda_pedida = legenda
         self.modos, self.manter, self.sem_legenda, self.max_palavras = modos or [], set(manter), set(sem_legenda), max_palavras
         self.trilha, self.trilha_inicio, self.trilha_volume = trilha, trilha_inicio, trilha_volume
+        if formato != "overlay" and not trilha and pv.get("som", {}).get("trilha") == "sempre":
+            # 2026-11-24: trilha é inegociável no preset que pede "sempre" (bem baixa, um detalhe); falha antes de montar
+            raise SystemExit(f"o preset {pv['nome']} exige trilha (som.trilha = sempre): passe trilha=\"<slug>\" no Video(...); "
+                             "escolha em public/trilhas/CATALOGO.md sem repetir trilha do mesmo lote")
         self._brilho_pedido = brilho
         self.segs, self.words, self.edicao, self.bruto = [], [], edicao, None
         if edicao:

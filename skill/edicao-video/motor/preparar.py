@@ -78,13 +78,15 @@ if not proxy.exists():
     def faz_proxy(dec, enc):
         subprocess.run(["ffmpeg", "-v", "error", "-y"] + dec + ["-i", str(BRUTO), "-map", "0:v:0", "-map", "0:a:0", "-vf", f"scale={LARG}:{ALT}:force_original_aspect_ratio=increase,crop={LARG}:{ALT},fps=30"]
                        + enc + ["-g", "30", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(proxy)], check=True)
-    try:
-        faz_proxy(DEC, ENC)
-    except subprocess.CalledProcessError:
-        if (DEC, ENC) == CPU:
-            raise
-        print(f"AVISO: proxy com {ENC[1]} falhou; refazendo na CPU (libx264)", file=sys.stderr)
-        faz_proxy(*CPU)
+    from fila import vaga
+    with vaga("gpu"):  # vários terminais fazendo proxy ao mesmo tempo: no máximo 2 na placa (motor/fila.py)
+        try:
+            faz_proxy(DEC, ENC)
+        except subprocess.CalledProcessError:
+            if (DEC, ENC) == CPU:
+                raise
+            print(f"AVISO: proxy com {ENC[1]} falhou; refazendo na CPU (libx264)", file=sys.stderr)
+            faz_proxy(*CPU)
 segs, t = [], 0.0
 for a, b, txt in c:
     segs.append({"start": round(t, 3), "end": round(t + b - a, 3), "media_start": a, "text": txt}); t += b - a
