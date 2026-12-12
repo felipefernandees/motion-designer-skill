@@ -9,7 +9,7 @@
 | Linguagem de movimento (mola física, curvas, verbos, peças animadas) | `studio-hf/kit/kit.js` |
 | Visual base (camadas do reels, vidro, janela, cursor, celular, legenda) | `studio-hf/kit/kit.css` |
 | Peças prontas (HTML) | `studio-hf/kit/pecas.py` (importadas como `P`) |
-| Módulos (estilos, tres, luz, fisica, blender, batida, receitas, pixel, personagem) | `studio-hf/kit/modulos/<nome>/` (código + `NOTICE` da licença de terceiros); doc de cada um em `doutrina/modulos/<nome>.md`; quem escolhe é o `doutrina/modulos/seletor.md` |
+| Módulos (estilos, tres, luz, fisica, blender, batida, receitas, pixel, personagem, explica) | `studio-hf/kit/modulos/<nome>/` (código + `NOTICE` da licença de terceiros); doc de cada um em `doutrina/modulos/<nome>.md`; quem escolhe é o `doutrina/modulos/seletor.md` |
 | Montador (formatos, câmera, legenda, som, trilha, assets) | `studio-hf/kit/video.py` (classe `Video`) |
 | Brandings + qual é o padrão | `studio-hf/kit/brandings/apple.json` (neutro, no Git); os do criador em `kit/brandings/pessoais/<nome>.json` (fora do Git, carregados sozinhos); o padrão fica no `perfil.md` |
 | Vídeos feitos (código) | `studio-hf/acervo/<topico>/<slug>/` (`montar.py` + `estilo.css` + `anima.js` + `midia/`); pessoais em `acervo/pessoal/` (fora do Git) |
@@ -76,6 +76,26 @@ v.montar()
 | `P.clawd(...)` | mascote pixel do Claude Code (tchau, anda, pisca, arma). SÓ no gancho |
 | `P.marca(palavra, em, frase)` | encerramento: círculo cobre a tela, palavra sobe letra a letra, ponto estala |
 | `P.notificacao(...)` · `P.digitando(texto)` | notificação de vidro · texto pra `digita()` |
+
+## Peças do explainer escuro (módulo `explica`, `from kit.modulos import explica as X` ou `v.C` no preset `canal-dark-ai-labs`)
+| Peça | Faz |
+|---|---|
+| `X.card(...)` · `X.linha(...)` · `X.texto_falso(...)` | card de interface com cabeçalho (logo + título), linhas numeradas, barras no lugar de texto |
+| `X.chip(...)` · `X.selo(...)` | arquivo/pasta em pílula · status colorido (ok, velho, erro, agente, neutro) |
+| `X.barras(...)` · `X.donut(...)` · `X.numero(...)` | gráfico de barras que cresce · anel que fecha · número grande em degraus |
+| `X.caminho(...)` + `X.agente()` + `X.alvo()` + `X.bandeira()` + `X.cronometro()` | agente pixel andando num trajeto, trilha laranja se desenhando, pontilhado do plano |
+| `X.grade_pessoas(...)` · `X.rotulo(...)` · `X.logo_solto(...)` · `X.icone(...)` | grade de pessoas · texto solto · logo com movimento · ícone de traço |
+| `X.navegador(...)` | print real numa janela escura com grifo salmão crescendo |
+| `X.gravacao(v, ...)` | tela gravada em janela sobre fundo colorido, com zoom e caixas (camada solta, fora do `v.cena`); `sobre=` põe HTML fixo por cima (selo, contador), `fundo_esc=` a cor dos cantos |
+| `X.moldura(imagens, tamanho, ...)` | PRINT parado (ou sequência de prints trocando seco) na mesma janela da gravação, com a mesma câmera e caixas, em px da IMAGEM; vai DENTRO do `v.cena`; `prende=True` não deixa o zoom mostrar fundo além da borda |
+| `X.contador(...)` · `X.arvore(...)` | relógio m:ss contando em degraus (timelapse, "abriu em 6 s") · árvore de pasta e arquivos com recuo |
+| `X.risco(x, y, largura, t)` · `X.cursor(x, y, movs, cliques)` | risco vermelho que cresce por cima de um chip ("sem X") · seta do mouse que anda por pontos e aperta no clique (classe `.ex-mouse`; a `seta_cursor` é a seta parada do Editor 2) |
+| `X.gravacao(..., exato=True)` | zoom que centra o ponto de verdade e encosta na borda da janela (a conta padrão erra `x0*(s-1)`; ficou como estava pra não mexer em vídeo já ajustado). Use `exato=True` em vídeo novo |
+| `X.interruptor(x, y, liga=)` · `X.pixel(linhas, px, cor)` · `X.desenho(tracos)` · `X.seta_cursor(x, y)` | toggle que liga (bolinha anda, trilho fica verde) · sprite de pixel art a partir de strings (bichinho genérico) · traços M/L que se desenham (planta, esquema, fio) · cursor de seta grande; ícones novos no `X.icone`: cadeado, menu, seta_baixo, seta_dir, terminal, engrenagem, lixeira, estrela, imagem, video, calendario, email |
+| ícones do Editor 5 (S1B) no `X.icone` | painel, apresentacao, caixa, wifi, monitor, cadeado_aberto, documento, conversa · logos novos em `public/logos`: `windows-color`, `gmail-color`, `googlecalendar-color` (simple-icons CC0, cor da marca), `anthropic-claro`, `apple-claro` (versão clara pra fundo escuro: o original usa currentColor e some no preto) |
+| ícones do Editor 4 (S4) no `X.icone` | navegador, celular, pinguim, cartao, app, loja, pessoa, sino, polegar, link, plugue, codigo, teclado, camadas, barra_menu · `estilo.css` do vídeo pode puxar fonte/imagem de `midia/` (a raea reescreve o caminho) |
+| `X.terminal_claude(...)` · `X.tela_final(...)` | Claude Code recriado com pedido digitado · tela final (versão Core) |
+| `X.surge/some/move/escala/traca/rota/gira/janela/liga_em` | verbos `data-ax`, iguais no navegador e na raea (doc em `doutrina/modulos/explica.md`) |
 | `v.tela_cheia(...)` | trecho em que o motion cobre a câmera (até 2 por reels) |
 | `v.trocas([...])` | overlay: painel troca entre topo (810px) e cheio com mola; fora dele é transparente |
 | Atalhos no HTML | `data-entra="t"`, `data-chega="t"`, `data-flutua="t0,dur"` em qualquer elemento |
@@ -101,3 +121,4 @@ Peça boa que nasceu dentro de um vídeo e serviria em outro: promover pro kit (
 - **`position:absolute` só vale pros filhos diretos do `.stage`.** Elemento dentro de um container seu (ex.: `#cam > #forma`) precisa de `position:absolute` explícito no CSS, senão `left`/`top` são ignorados e ele nasce no canto de cima.
 - **`fromTo` com `autoAlpha` só no "de":** repita o `autoAlpha: 1` no "para", senão o elemento pode continuar invisível depois de um `set` de esconder no começo.
 - Node 22 é obrigatório pro HyperFrames; os scripts `motor/*.py` procuram sozinhos (PATH, nvm, fnm). Pra rodar a CLI na mão: `source ~/.nvm/nvm.sh && nvm use 22`.
+- **`transformOrigin` em px num grupo SVG é medido a partir da caixa do PRÓPRIO elemento**, não da tela: "960px 290px" numa boca faz ela voar pra fora do rosto quando escala. Em SVG use porcentagem ("50% 50%"). Achado na prévia do canal dark (2026-12-02).

@@ -40,6 +40,44 @@ const tc = (s: number) => { const f = Math.round(s * FPS), p = (n: number) => St
   return p(Math.floor(f / (3600 * FPS))) + ":" + p(Math.floor(f / (60 * FPS)) % 60) + ":" + p(Math.floor(f / FPS) % 60) + ":" + p(f % FPS); };
 const milhar = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
+// ---------- módulo explica (data-ax): MESMA conta do studio-hf/kit/modulos/explica/explica.js ----------
+const AXE: any = { none: (x: number) => x, "power1.in": in1, "power1.out": (x: number) => 1 - (1 - x) ** 2,
+  "power1.inOut": (x: number) => (x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2), "power2.in": in2, "power2.out": out2, "power2.inOut": inOut2,
+  "power3.in": (x: number) => x ** 4, "power3.out": out3, "power3.inOut": inOut3, "power4.out": (x: number) => 1 - (1 - x) ** 5,
+  padrao: mola(.45, 1), entrada: ENTRADA, chegada: mola(.45, .78), estalo: mola(.3, .62), lento: mola(.9, 1) };
+const axE = (n: string) => (typeof AXE[n] === "function" ? AXE[n] : AXE[n] ? AXE[n].ease : (x: number) => x);
+const axD = (n: string, d: number) => (AXE[n] && typeof AXE[n] !== "function" ? AXE[n].dur : d);
+function axEstado(L: any[], t: number) {
+  const v: any = {};
+  const put = (k: string, de: number, para: number, t0: number, dur: number, e: (x: number) => number) => {
+    if (t < t0) { if (!(k in v)) v[k] = de; return; }
+    v[k] = de + (para - de) * e(prog(t, t0, dur));
+  };
+  const degrau = (k: string, de: number, para: number, t0: number) => { if (t < t0) { if (!(k in v)) v[k] = de; } else v[k] = para; };
+  for (const s of L) {
+    const k = s[0], t0 = s[1];
+    if (k === "surge") { put("o", 0, 1, t0, s[2], out2); put("y", s[3], 0, t0, s[2], out2); }
+    else if (k === "some") put("o", 1, 0, t0, s[2], in1);
+    else if (k === "liga") degrau("o", 0, 1, t0);
+    else if (k === "janela") { if (s[1] > 0) degrau("o", 0, 1, s[1]); else if (!("o" in v)) v.o = 1; if (t >= s[2]) v.o = 0; }
+    else if (k === "move") { const e = axE(s[3]); put("x", s[4], s[6], t0, s[2], e); put("y", s[5], s[7], t0, s[2], e); }
+    else if (k === "esc" || k === "escx" || k === "escy") put(k === "esc" ? "s" : k === "escx" ? "sx" : "sy", s[4], s[5], t0, axD(s[3], s[2]), axE(s[3]));
+    else if (k === "traca") put("dash", s[4], s[5], t0, s[2], axE(s[3]));
+    else if (k === "rota") {
+      const P = s[4];
+      if (t < t0) { if (!("x" in v)) { v.x = P[0][0]; v.y = P[0][1]; } }
+      else { const p = axE(s[3])(prog(t, t0, s[2])) * (P.length - 1), i = Math.max(0, Math.min(P.length - 2, Math.floor(p))), f = p - i;
+        v.x = P[i][0] + (P[i + 1][0] - P[i][0]) * f; v.y = P[i][1] + (P[i + 1][1] - P[i][1]) * f; }
+    }
+    else if (k === "gira") put("r", s[4], s[5], t0, s[2], axE(s[3]));
+    else if (k === "marca") { const m = AXE.estalo; put("o", 0, 1, t0, m.dur, m.ease); put("s", .6, 1, t0, m.dur, m.ease); }
+    else if (k === "blur") put("b", s[4], s[5], t0, s[2], axE(s[3]));
+    else if (k === "gira3d") { const e = axE(s[3]), d = axD(s[3], s[2]); put("rx", s[4], s[5], t0, d, e); put("ry", s[6], s[7], t0, d, e); }
+    else if (k === "cam") { const e = axE(s[3]); put("x", s[4], s[7], t0, s[2], e); put("y", s[5], s[8], t0, s[2], e); put("s", s[6], s[9], t0, s[2], e); }
+  }
+  return v;
+}
+
 // ---------- câmera: cheia <-> quadrado no canto ----------
 const RQ = { x: 640, y: 0, w: 640 };
 const quad = (lado: number, esq: number, topo: number, raio: number) => { const s = lado / RQ.w;
@@ -75,6 +113,17 @@ function no(n: any, t: number, key: number | string): any {
   const tr: string[] = [];
   let filtros: string[] = [], opac = 1, kids: any[] = n.k || [];
 
+  if (d.ax) {
+    const a = axEstado(d.ax, t);
+    if (a.o !== undefined) opac *= cl(a.o);
+    if (a.rx !== undefined || a.ry !== undefined) tr.push(`perspective(1600px) translate(${a.x || 0}px, ${a.y || 0}px) rotateX(${a.rx || 0}deg) rotateY(${a.ry || 0}deg) rotate(${a.r || 0}deg) scale(${(a.s === undefined ? 1 : a.s) * (a.sx === undefined ? 1 : a.sx)}, ${(a.s === undefined ? 1 : a.s) * (a.sy === undefined ? 1 : a.sy)})`);
+    else if (a.x !== undefined || a.y !== undefined || a.r !== undefined || a.s !== undefined || a.sx !== undefined || a.sy !== undefined) {
+      const sc = a.s === undefined ? 1 : a.s;
+      tr.push(`translate(${a.x || 0}px, ${a.y || 0}px) rotate(${a.r || 0}deg) scale(${sc * (a.sx === undefined ? 1 : a.sx)}, ${sc * (a.sy === undefined ? 1 : a.sy)})`);
+    }
+    if (a.dash !== undefined) st.strokeDashoffset = a.dash;
+    if (a.b !== undefined && a.b > 0) filtros.push(`blur(${a.b}px)`);
+  }
   if (d["mx-em"] !== undefined) tr.push(`translateX(${d["mx-de"] + (d["mx-para"] - d["mx-de"]) * inOut3(prog(t, d["mx-em"], d["mx-dur"]))}px)`);
 
   if (d.entra !== undefined) {

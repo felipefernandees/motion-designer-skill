@@ -1,5 +1,7 @@
 # Etapa 04 · Cor
 
+**PADRÃO DESDE 2026-12-04: NÃO TRATAR.** O Felipe já manda o bruto com a cor original da DJI, sem color grading, e o tratamento deixava o vídeo saturado. `python3 motor/cor.py aplicar <id>` só marca a etapa como pulada (e, se o proxy já tinha cor, volta pro sem cor mantendo o áudio). Tudo abaixo vale SÓ quando ele pedir "faça color grading": aí roda com `--forcar`. Nos presets, o interruptor é `cor.ligada` no `preset.json`.
+
 **Entra:** o bruto original (10 bits) + o proxy da etapa 02/03. **Sai:** o proxy com a cor tratada UMA vez, antes de qualquer motion; o proxy sem cor guardado em `brutos/<id>.sem-cor.mp4`; a folha de prova `bruto | tratado`.
 A receita vem do preset: `preset.json` bloco `cor` (`look`, `intensidade`, `vinheta`) + `cor.json` (curvas, máscara da luz colorida) + `look.cube` (gerado do `cor.json`). Preset com `cor.look: null` não trata cor (a etapa fica pulada).
 

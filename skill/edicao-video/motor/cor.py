@@ -3,7 +3,9 @@
 
 Uso:
   cor.py look <preset>                       gera presets/<preset>/look.cube (65 pontos) a partir do cor.json do preset
-  cor.py aplicar <id> [--bruto <arq>] [--entrada auto|dlog|normal] [--prova <pasta ou .jpg>]
+  cor.py aplicar <id> [--bruto <arq>] [--entrada auto|dlog|normal] [--prova <pasta ou .jpg>] [--ajuste "<filtros ffmpeg em 16 bits>"] [--forcar]
+                                             PADRÃO desde 2026-12-04: preset com cor.ligada false NÃO trata (marca a etapa como pulada e,
+                                             se o proxy já tinha cor, volta pro sem cor). --forcar trata, só quando o criador pedir color grading.
                                              refaz o vídeo do proxy a partir do BRUTO de 10 bits com o look, guarda o
                                              proxy sem cor em brutos/<id>.sem-cor.mp4, roda o portão e marca o estado
   cor.py conferir <id> [--prova <pasta ou .jpg>]   só o portão (12 quadros) + folha de prova bruto | tratado
@@ -267,7 +269,7 @@ def _esc(arq):
     return str(arq).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
 
 
-def cadeia(lut, vin, w, h, fps=True, sala=None):
+def cadeia(lut, vin, w, h, fps=True, sala=None, ajuste=""):
     """filter_complex: bruto -> tamanho do proxy em 16 bits -> LUT -> vinheta -> sala -> 8 bits Rec.709. [0]=bruto, [1]=vinheta.
     sala = LUT da luz da sala (igualar): entra DEPOIS da vinheta, porque foi medida e calibrada no quadro já com vinheta."""
     f = f"[0:v:0]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}" + (",fps=30" if fps else "") + ",format=gbrp16le"
@@ -277,6 +279,8 @@ def cadeia(lut, vin, w, h, fps=True, sala=None):
         f += "[c];[1:v]format=gbrp16le[v];[c][v]blend=all_mode=multiply:shortest=1"
     if sala:
         f += f",lut3d=file='{_esc(sala)}':interp=tetrahedral"
+    if ajuste:  # ajuste fino deste vídeo (pedido do criador na prévia), ainda em 16 bits, depois da sala
+        f += "," + ajuste
     return f + ",scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[o]"
 
 
@@ -563,7 +567,7 @@ def _probe(arq, entradas):
     return json.loads(r.stdout)["streams"][0]
 
 
-def aplicar(vid, bruto="", entrada="auto", prova="", conhecido=False):
+def aplicar(vid, bruto="", entrada="auto", prova="", conhecido=False, ajuste="", forcar=False):
     import estado
     precisa("ffmpeg", "ffprobe")
     estado.exige(vid, "cor")
@@ -577,6 +581,18 @@ def aplicar(vid, bruto="", entrada="auto", prova="", conhecido=False):
     proxy, sem_cor = _arquivos(vid)
     if not proxy.exists():
         falha(f"proxy não existe: {proxy} (rode preparar.py antes)")
+    if not forcar and not p["cor"].get("ligada", True):
+        # Cor DESLIGADA por padrão (Felipe, 2026-12-04): o bruto já chega com a cor original da DJI. Só trata com --forcar,
+        # quando o criador pedir color grading. Se o proxy já tinha cor, volta pro vídeo sem cor mantendo o áudio atual.
+        if sem_cor.exists():
+            tmp = proxy.with_name(f"{vid}.semcor-tmp.mp4")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(sem_cor), "-i", str(proxy), "-map", "0:v:0", "-map", "1:a:0?",
+                            "-c", "copy", "-movflags", "+faststart", str(tmp)], check=True)
+            os.replace(tmp, proxy)
+            print(f"proxy voltou pro vídeo sem cor ({sem_cor.name}), áudio atual mantido")
+        print(f"cor desligada no preset {p['nome']} (padrão desde 2026-12-04): proxy fica com a cor original. Color grading só com --forcar")
+        estado.marca(vid, "cor", status="pulado", motivo="cor desligada por padrão (Felipe, 2026-12-04); --forcar trata quando ele pedir")
+        return True
     if not sem_cor.exists():
         shutil.copy2(proxy, sem_cor)  # o proxy sem cor fica guardado pra poder refazer
     if _hdr(bruto):
@@ -601,7 +617,7 @@ def aplicar(vid, bruto="", entrada="auto", prova="", conhecido=False):
         conhecido = conhecido and sala_ok
         saida = proxy.with_name(f"{vid}.cor-tmp.mp4")
         cmd = (["ffmpeg", "-v", "error", "-stats", "-y"] + dec + ["-i", str(bruto)] + _entrada_vin(vin) + ["-i", str(proxy),
-               "-filter_complex", cadeia(lut, vin, w, h, sala=sala), "-map", "[o]", "-map", f"{2 if vin else 1}:a:0?", "-c:a", "copy"] + enc + ["-g", "30", "-force_key_frames", "expr:gte(t,n_forced)",
+               "-filter_complex", cadeia(lut, vin, w, h, sala=sala, ajuste=ajuste), "-map", "[o]", "-map", f"{2 if vin else 1}:a:0?", "-c:a", "copy"] + enc + ["-g", "30", "-force_key_frames", "expr:gte(t,n_forced)",
                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", str(saida)])
         with vaga("gpu"):
             t0 = time.time()
@@ -614,7 +630,7 @@ def aplicar(vid, bruto="", entrada="auto", prova="", conhecido=False):
     os.replace(saida, proxy)
     dur = duracao(proxy)
     print(f"cor aplicada · {vid} · entrada {entrada} · {nq} quadros · {dur:.1f}s de vídeo em {dt:.1f}s ({dur / dt:.2f}x tempo real) · encoder {de_onde}")
-    ok = conferir(vid, prova, nota_extra=f"entrada {entrada}, LUT {Path(lut).name}" + (f", {nota_sala}" if nota_sala else "") + f", {dt:.0f}s", conhecido=conhecido)
+    ok = conferir(vid, prova, nota_extra=f"entrada {entrada}, LUT {Path(lut).name}" + (f", {nota_sala}" if nota_sala else "") + (f", ajuste {ajuste}" if ajuste else "") + f", {dt:.0f}s", conhecido=conhecido)
     if not ok:
         print(f"proxy sem cor guardado em {sem_cor}; ajuste o cor.json (cor.py look {p['nome']}) e rode aplicar de novo", file=sys.stderr)
     return ok
@@ -652,7 +668,7 @@ if __name__ == "__main__":
     if cmd == "look":
         look(pos[1])
     elif cmd == "aplicar":
-        sys.exit(0 if aplicar(pos[1], _opt(a, "--bruto"), ent, _opt(a, "--prova"), conhecido="--cenario-conhecido" in a) else 1)
+        sys.exit(0 if aplicar(pos[1], _opt(a, "--bruto"), ent, _opt(a, "--prova"), conhecido="--cenario-conhecido" in a, ajuste=_opt(a, "--ajuste"), forcar="--forcar" in a) else 1)
     elif cmd == "conferir":
         sys.exit(0 if conferir(pos[1], _opt(a, "--prova"), conhecido="--cenario-conhecido" in a) else 1)
     elif cmd == "quadro" and len(pos) >= 4:

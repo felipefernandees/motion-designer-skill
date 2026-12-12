@@ -2,7 +2,7 @@
 
 Um preset guarda TODO o gosto de um tipo de vídeo num lugar só: visual, fontes e o jeito de usar cada uma, legenda, voz, cor, som, densidade de motion, componentes próprios, exemplos aprovados e a memória do que deu certo e errado. A IA não tem gosto: o gosto do criador é cozido aqui, e todo vídeo novo sai do preset, não do zero.
 
-- `presets/neutro/`: o de fábrica (vai no Git). `presets/pessoais/<nome>/`: os do criador (fora do Git).
+- `presets/neutro/`: o de fábrica (vai no Git). `presets/pessoais/<nome>/`: os do criador (fora do Git). Os do Felipe hoje: `reels-3d` (padrão do vertical), `reels-tambara` (2D), `reels-jake` (formato Opus Jake: "estilo Jake", "igual ao 144"), `reels-neon` (Neon 3D: "formato Neon", "estilo Neon", "igual ao 133"), `reels-tela` (minimalista de tela: o Felipe no quadro inteiro, card flutuando por cima com o take real, tarja embaixo, cursor simulado, zoom que mira e para; desenho corrigido pelo Felipe em 12/12), `youtube-premium`, `mascote`, `canal-dark-ai-labs`.
 - O vídeo escolhe um: `Video(__file__, preset="<nome>", ...)` e `estado.py <id> abrir --preset <nome>`. Argumento passado na mão no `Video(...)` vence o preset.
 - Preset herda do `neutro`: escreva só o que muda.
 

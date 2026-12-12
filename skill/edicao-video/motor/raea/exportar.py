@@ -11,7 +11,7 @@ from pathlib import Path
 
 VAZIOS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 SVG = {"viewbox": "viewBox", "pathlength": "pathLength", "preserveaspectratio": "preserveAspectRatio"}
-JSON_DATA = {"miras", "luz", "lente"}
+JSON_DATA = {"miras", "luz", "lente", "ax"}  # ax = verbos do módulo explica (kit/modulos/explica)
 
 
 def _estilo(txt):
@@ -151,6 +151,7 @@ def _prepara(n, efeitos):
 def _css(h):
     css = "\n".join(re.findall(r"<style>(.*?)</style>", h, re.S))
     css = css.replace("url(assets/", "url(media/assets/")
+    css = css.replace("url(midia/", "url(media/midia/")                 # fonte/imagem do próprio vídeo (estilo.css)
     css = re.sub(r"filter:\s*url\(#[^)]+\)\s*;?", "", css)              # lente e brilho são filtros SVG: a raea não aplica
     css = re.sub(r"\.scene\.full:has\(\.\w+\) \.stage \{[^}]*\}", "", css)
     # .yp-w pinta a letra com background-clip: a caixa precisa cobrir a perna do g, do p e do y
@@ -201,7 +202,9 @@ def exportar(pasta, dest, camera=None):
     a.feed(h[ini:h.index("<script>", ini)])
     root = next(x for x in varre(a.raiz) if x.get("i") == "root")
     cam, clipes, audios = [], [], []
-    for n in filhos(root):
+    # motion solo 16:9 (v.cena sem câmera): as cenas moram dentro do #panel; sobem pro mesmo nível das telas cheias
+    nos = [f for n in filhos(root) for f in (filhos(n) if n.get("i") == "panel" else [n])]
+    for n in nos:
         d = n.get("d") or {}
         if n.get("i") == "cam":
             cam = [{"s": f["d"]["start"], "d": f["d"]["duration"], "ms": f["d"].get("media-start", 0), "src": camera or f["a"]["src"], "c": f.get("c", "")} for f in filhos(n)]
@@ -212,6 +215,13 @@ def exportar(pasta, dest, camera=None):
             if any(k in classes(x) for x in varre(n) for k in ("chat", "parado")):
                 n["c"] = (n.get("c", "") + " bloco").strip()
             clipes.append({"s": d["start"], "d": d["duration"], "n": n})
+        else:
+            # camada solta com vídeo dentro (ex.: explica.gravacao): o HyperFrames proíbe data-start no pai do <video>,
+            # então o tempo do clipe vem do próprio vídeo; a visibilidade fica com o data-ax da camada
+            vid = next((x for x in varre(n) if x.get("t") == "video" and "start" in (x.get("d") or {})), None)
+            if vid:
+                _prepara(n, efeitos)
+                clipes.append({"s": vid["d"]["start"], "d": vid["d"]["duration"], "n": n})
     D = {"w": meta["largura"], "h": meta["altura"], "fps": meta["fps"], "dur": meta["duracao"], "rootC": root.get("c", ""),
          "css": _css(h), "cam": cam, "camModos": sorted(cam_modos, key=lambda x: x[0]), "clipes": clipes, "glitches": glitches}
     (dest / "dados.ts").write_text("export const D: any = " + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")

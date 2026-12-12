@@ -22,7 +22,7 @@ Os dois portões do criador (pauta e prévia) acontecem EM BLOCO: ele aprova as 
 2. Lista do lote: um id por vídeo (ex.: `120` a `126`), o bruto de cada um e o roteiro do Notion que ele grava.
 3. **Trilhas já distribuídas:** uma por vídeo, sem repetir dentro do lote nem da semana (`grep -h 'trilha=' studio-hf/acervo/pessoal/*/montar.py`
    e `public/trilhas/CATALOGO.md`). Distribuir antes evita dois terminais pegando a mesma.
-4. Mover cada bruto pra `2 Editando/<pasta do vídeo>/Bruto/` e abrir o estado: `estado.py <id> abrir --preset reels-tambara --bruto ... --pasta ...`.
+4. Mover cada bruto pra `2 Editando/<pasta do vídeo>/Bruto/` e abrir o estado: `estado.py <id> abrir --preset reels-3d --bruto ... --pasta ...`.
 
 **1 · Recrutas, um por vídeo (até 4 terminais ao mesmo tempo; o 5º vídeo entra quando um acabar):**
 `maestri recruit` com a tarefa: "edite o vídeo <id> pela skill edicao-video, etapas 02 a 05, trilha <slug>; pare na pauta".
